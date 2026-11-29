@@ -48,6 +48,20 @@
         var terms = Array.isArray(student.terms) ? student.terms : [];
         return terms.indexOf(activeTerm) !== -1;
       });
+    } else {
+      var hidden =
+        window.TCGCTerms && termData
+          ? window.TCGCTerms.hiddenTerms(termData)
+          : {};
+
+      if (Object.keys(hidden).length) {
+        students = students.filter(function (student) {
+          var terms = Array.isArray(student.terms) ? student.terms : [];
+          return terms.some(function (term) {
+            return !hidden[term];
+          });
+        });
+      }
     }
 
     YEARS.forEach(function (year) {

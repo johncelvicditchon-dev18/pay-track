@@ -25,6 +25,7 @@
   var allRecords = [];
   var rosterCouncils = [];
   var createdTerms = [];
+  var hiddenSemesters = {};
   var activeCouncil = "";
   var activeSemester = "";
 
@@ -116,6 +117,7 @@
     allRecords = [];
     rosterCouncils = [];
     createdTerms = [];
+    hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";
@@ -223,6 +225,7 @@
 
         var charges = (Array.isArray(record.charges) ? record.charges : []).filter(
           function (charge) {
+            if (hiddenSemesters[semesterKey(charge)]) return false;
             return !activeSemester || semesterKey(charge) === activeSemester;
           }
         );
@@ -291,7 +294,7 @@
         (Array.isArray(record.charges) ? record.charges : []).forEach(
           function (charge) {
             var key = semesterKey(charge);
-            if (!key) return;
+            if (!key || hiddenSemesters[key]) return;
             semesters[key] = true;
           }
         );
@@ -342,25 +345,32 @@
       })
     ).then(function (results) {
       var terms = {};
+      var hidden = {};
 
       results.forEach(function (items) {
         (items || []).forEach(function (item) {
-          if (item.locked) return;
-
           var term = semesterKey(item);
-          if (term) terms[term] = true;
+          if (!term) return;
+
+          if (item.locked) {
+            hidden[term] = true;
+            return;
+          }
+
+          terms[term] = true;
         });
       });
 
-      return Object.keys(terms);
+      return { terms: Object.keys(terms), hidden: hidden };
     });
   }
 
   function refreshCreatedTerms() {
-    return loadCreatedTerms(allRecords).then(function (terms) {
-      if (!terms.length) return;
+    return loadCreatedTerms(allRecords).then(function (data) {
+      if (!data) return;
 
-      createdTerms = terms;
+      createdTerms = data.terms || [];
+      hiddenSemesters = data.hidden || {};
       populateFilters(allRecords);
       render(allRecords);
     });
@@ -664,6 +674,7 @@
     allRecords = [];
     rosterCouncils = [];
     createdTerms = [];
+    hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";

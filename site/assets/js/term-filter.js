@@ -92,16 +92,23 @@
     return pending;
   }
 
-  function options(data) {
-    var seen = {};
-    var values = [];
+  function hiddenTerms(data) {
     var hidden = {};
 
     (data && data.semesters ? data.semesters : []).forEach(function (item) {
+      if (!item.locked) return;
+
       var term = termFrom(item);
-      if (!term) return;
-      if (item.locked) hidden[term] = true;
+      if (term) hidden[term] = true;
     });
+
+    return hidden;
+  }
+
+  function options(data) {
+    var seen = {};
+    var values = [];
+    var hidden = hiddenTerms(data);
 
     function add(term) {
       if (!term || hidden[term] || seen[term]) return;
@@ -186,6 +193,7 @@
     options: options,
     fillSelect: fillSelect,
     findSemester: findSemester,
+    hiddenTerms: hiddenTerms,
     studentIds: studentIds,
     termFrom: termFrom,
     invalidate: invalidate

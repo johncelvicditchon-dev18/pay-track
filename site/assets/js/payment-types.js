@@ -141,11 +141,19 @@
 
   function render() {
     var term = termSelect ? termSelect.value : "";
+    var hidden =
+      window.TCGCTerms && termData
+        ? window.TCGCTerms.hiddenTerms(termData)
+        : {};
     var shown = types.filter(function (type) {
+      var typeTerm = window.TCGCTerms
+        ? window.TCGCTerms.termFrom(type)
+        : "";
+
+      if (typeTerm && hidden[typeTerm]) return false;
       if (!term) return true;
-      return window.TCGCTerms
-        ? window.TCGCTerms.termFrom(type) === term
-        : true;
+
+      return typeTerm === term;
     });
 
     if (!types.length) {

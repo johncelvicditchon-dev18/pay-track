@@ -453,11 +453,22 @@
 
   function render() {
     var all = readStore().sort(sortStudents);
+    var hidden =
+      window.TCGCTerms && termData
+        ? window.TCGCTerms.hiddenTerms(termData)
+        : {};
 
     if (activeTerm) {
       all = all.filter(function (student) {
         var terms = Array.isArray(student.terms) ? student.terms : [];
         return terms.indexOf(activeTerm) !== -1;
+      });
+    } else if (Object.keys(hidden).length) {
+      all = all.filter(function (student) {
+        var terms = Array.isArray(student.terms) ? student.terms : [];
+        return terms.some(function (term) {
+          return !hidden[term];
+        });
       });
     }
 

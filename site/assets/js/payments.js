@@ -37,11 +37,20 @@
 
   var records = [];
   var types = [];
+  var termData = null;
   var activeRecord = null;
 
   function visibleTypes() {
+    var hidden =
+      window.TCGCTerms && termData
+        ? window.TCGCTerms.hiddenTerms(termData)
+        : {};
+
     return types.filter(function (type) {
-      return !type.locked;
+      if (type.locked) return false;
+
+      var term = termOf(type);
+      return !term || !hidden[term];
     });
   }
 
@@ -506,6 +515,7 @@
     Promise.all([window.TCGCFirebase.listPaymentTypes(COUNCIL), termsPromise])
       .then(function (results) {
         types = results[0] || [];
+        termData = results[1] || null;
         fillTermSelect(results[1]);
         fillTypeSelect();
         render();
