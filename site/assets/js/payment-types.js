@@ -173,7 +173,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML =
-          "<p>No payment types for this term.</p><small>Choose another semester / academic year.</small>";
+          "<p>SELECT SEMESTER TO DISPLAY PAYMENT TYPE</p>";
       }
       return;
     }
