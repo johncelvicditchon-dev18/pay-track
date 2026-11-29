@@ -173,7 +173,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML =
-          "<p>SELECT SEMESTER TO DISPLAY PAYMENT TYPE</p>";
+          "<p>TO DISPLAY CREATED PAYMENTS TYPE</p>";
       }
       return;
     }
