@@ -2248,3 +2248,57 @@ html:has(.dashboard-page) {
 .term-filter--bar {
   gap: 4px;
 }
+
+/* Students toolbar: keep every control the same compact height */
+#students .records-toolbar {
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+#students .records-actions {
+  gap: 8px;
+}
+
+#students .records-actions .btn,
+#students .term-filter select,
+#students .records-search {
+  height: 44px;
+}
+
+#students .records-actions .btn {
+  padding: 0 1.05rem;
+  font-size: 0.8rem;
+}
+
+#students .term-filter select {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+#students .records-search {
+  flex: 1 1 240px;
+  max-width: 360px;
+  margin-left: auto;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+
+#students .records-search input {
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 720px) {
+  #students .records-toolbar {
+    align-items: stretch;
+  }
+
+  #students .records-actions,
+  #students .term-filter,
+  #students .records-search {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+}
