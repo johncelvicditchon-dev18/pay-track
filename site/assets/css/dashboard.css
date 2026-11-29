@@ -1856,7 +1856,6 @@ html:has(.dashboard-page) {
 .payments-table.is-filtered td:first-child,
 .payments-table.is-filtered th:nth-child(2),
 .payments-table.is-filtered td:nth-child(2) {
-  position: static;
   left: auto;
   box-shadow: none;
 }
@@ -1864,21 +1863,25 @@ html:has(.dashboard-page) {
 .payments-table.is-filtered th:nth-child(1),
 .payments-table.is-filtered td:nth-child(1) {
   width: 18%;
+  min-width: 0;
 }
 
 .payments-table.is-filtered th:nth-child(2),
 .payments-table.is-filtered td:nth-child(2) {
   width: 32%;
+  min-width: 0;
 }
 
 .payments-table.is-filtered th:nth-child(3),
 .payments-table.is-filtered td:nth-child(3) {
   width: 30%;
+  min-width: 0;
 }
 
 .payments-table.is-filtered th:nth-child(4),
 .payments-table.is-filtered td:nth-child(4) {
   width: 20%;
+  min-width: 0;
 }
 
 .payments-table th,
