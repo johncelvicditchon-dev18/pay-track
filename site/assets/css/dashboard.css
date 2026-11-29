@@ -523,9 +523,33 @@ html:has(.dashboard-page) {
 
 /* Keep the year labels under the chart visible instead of clipping them */
 .dash-view#analytics {
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden;
+}
+
+#analytics {
+  gap: 14px;
+}
+
+#analytics .chart-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
+}
+
+#analytics .chart-card__head {
+  flex: none;
+}
+
+#analytics #analytics-chart {
+  flex: 1;
+  min-height: 0;
+}
+
+#analytics #analytics-chart .enroll-chart {
+  height: 100%;
+  max-height: 100%;
 }
 
 .chart-card__head {
@@ -1668,7 +1692,8 @@ html:has(.dashboard-page) {
 }
 
 .pay-filter select {
-  min-width: 170px;
+  width: 190px;
+  min-width: 0;
   max-width: 100%;
   padding: 0.5rem 30px 0.5rem 0.65rem;
   border: 1px solid var(--line);
@@ -1813,8 +1838,8 @@ html:has(.dashboard-page) {
 /* payment types toolbar */
 .pay-toolbar {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 10px;
 }
 
@@ -2179,6 +2204,7 @@ html:has(.dashboard-page) {
 .term-filter {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   flex: none;
 }
@@ -2192,7 +2218,8 @@ html:has(.dashboard-page) {
 }
 
 .term-filter select {
-  min-width: 200px;
+  width: 210px;
+  min-width: 0;
   max-width: 100%;
   padding: 0.5rem 30px 0.5rem 0.65rem;
   border: 1px solid var(--line);

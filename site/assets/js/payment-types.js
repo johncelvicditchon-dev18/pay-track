@@ -20,6 +20,7 @@
   var body = document.getElementById("payment-types-body");
   var tableWrap = document.getElementById("payment-types-table-wrap");
   var empty = document.getElementById("payment-types-empty");
+  var termSelect = document.getElementById("payment-types-term");
 
   /*
    * Maintain the semester list here. Add another value and redeploy the site;
@@ -132,18 +133,46 @@
 
   fillSemesters();
 
+  function fillTermOptions() {
+    if (!termSelect || !window.TCGCTerms) return;
+    window.TCGCTerms.fillSelect(termSelect, { types: types, records: [] });
+  }
+
   function render() {
+    var term = termSelect ? termSelect.value : "";
+    var shown = types.filter(function (type) {
+      if (!term) return true;
+      return window.TCGCTerms
+        ? window.TCGCTerms.termFrom(type) === term
+        : true;
+    });
+
     if (!types.length) {
       body.innerHTML = "";
       if (tableWrap) tableWrap.hidden = true;
-      if (empty) empty.hidden = false;
+      if (empty) {
+        empty.hidden = false;
+        empty.innerHTML =
+          "<p>No payment types yet.</p><small>Create one above to use it in filters and Record Payment.</small>";
+      }
+      return;
+    }
+
+    if (!shown.length) {
+      body.innerHTML = "";
+      if (tableWrap) tableWrap.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.innerHTML =
+          "<p>No payment types for this term.</p><small>Choose another semester / academic year or go back to ALL SEMESTERS / AY.</small>";
+      }
       return;
     }
 
     if (empty) empty.hidden = true;
     if (tableWrap) tableWrap.hidden = false;
 
-    body.innerHTML = types
+    body.innerHTML = shown
       .map(function (type) {
         var hidden = Boolean(type.locked);
 
@@ -208,6 +237,7 @@
     window.TCGCFirebase.listPaymentTypes(COUNCIL)
       .then(function (rows) {
         types = rows || [];
+        fillTermOptions();
         render();
       })
       .catch(function (error) {
@@ -443,6 +473,10 @@
   }
 
   if (newButton) newButton.addEventListener("click", openCreateDialog);
+
+  if (termSelect) {
+    termSelect.addEventListener("change", render);
+  }
   if (createClose) createClose.addEventListener("click", closeCreateDialog);
   if (createCancel) createCancel.addEventListener("click", closeCreateDialog);
   if (createDialog) {
