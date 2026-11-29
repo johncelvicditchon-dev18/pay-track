@@ -175,13 +175,31 @@
     });
 
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    var filter = filterSelect ? filterSelect.value : "";
     var term = termSelect ? termSelect.value : "";
+    var hiddenTermMap =
+      window.TCGCTerms && termData
+        ? window.TCGCTerms.hiddenTerms(termData)
+        : {};
+
+    if (term && hiddenTermMap[term]) {
+      var fallback = "";
+      Array.prototype.some.call(termSelect.options, function (option) {
+        if (option.disabled || hiddenTermMap[option.value]) return false;
+        fallback = option.value;
+        return true;
+      });
+
+      term = fallback;
+      if (termSelect) termSelect.value = term;
+    }
+
     var termStudents = term
       ? allStudents.filter(function (student) {
           var terms = Array.isArray(student.terms) ? student.terms : [];
           return terms.indexOf(term) !== -1;
         })
-      : allStudents;
+      : [];
 
     var students = query
       ? termStudents.filter(function (student) {
@@ -200,7 +218,6 @@
       byStudent[api.normalizeStudentId(record.studentId)] = record;
     });
 
-    var filter = filterSelect ? filterSelect.value : "";
     var columns = visibleTypes().filter(function (type) {
       var termOk = !term || termOf(type) === term;
       var filterOk = !filter || typeKey(type.label || type.name) === typeKey(filter);
@@ -232,6 +249,8 @@
         empty.hidden = false;
         empty.innerHTML = !allStudents.length
           ? "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>"
+          : !term
+          ? "<p>No visible semester / academic year.</p><small>Create or show one in the Semester / Academic Year tab.</small>"
           : !termStudents.length
           ? "<p>No students imported for " +
             esc(term) +
@@ -509,7 +528,7 @@
     }
 
     var termsPromise = window.TCGCTerms
-      ? window.TCGCTerms.load()
+      ? window.TCGCTerms.load(true)
       : Promise.resolve(null);
 
     Promise.all([window.TCGCFirebase.listPaymentTypes(COUNCIL), termsPromise])
