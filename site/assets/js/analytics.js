@@ -43,11 +43,10 @@
     var map = {};
     var other = 0;
 
-    if (activeTerm && termData && window.TCGCTerms) {
-      var termIds = window.TCGCTerms.studentIds(termData, activeTerm);
-
+    if (activeTerm) {
       students = students.filter(function (student) {
-        return termIds[api.normalizeStudentId(student.studentId)];
+        var terms = Array.isArray(student.terms) ? student.terms : [];
+        return terms.indexOf(activeTerm) !== -1;
       });
     }
 

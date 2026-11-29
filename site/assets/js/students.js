@@ -284,6 +284,14 @@
   }
 
   function importRows(rows) {
+    if (!activeTerm) {
+      setStatus(
+        "Select a semester / academic year in the filter above before importing students.",
+        "error"
+      );
+      if (termSelect) termSelect.focus();
+      return { ok: false };
+    }
     if (!Array.isArray(rows) || !rows.length) {
       setStatus("That file looks empty. Add a header row and at least one student.", "error");
       return { ok: false };
@@ -332,6 +340,12 @@
         continue;
       }
 
+      var existingIndex = indexById[studentId];
+      var existing = existingIndex == null ? null : students[existingIndex];
+      var terms = existing && Array.isArray(existing.terms) ? existing.terms.slice() : [];
+
+      if (terms.indexOf(activeTerm) === -1) terms.push(activeTerm);
+
       var student = {
         studentId: studentId,
         council: COUNCIL,
@@ -340,10 +354,9 @@
         middleName: readCell(row, map.middleName).toUpperCase(),
         program: readCell(row, map.program),
         year: readCell(row, map.year),
-        classification: readCell(row, map.classification)
+        classification: readCell(row, map.classification),
+        terms: terms
       };
-
-      var existingIndex = indexById[studentId];
 
       if (existingIndex == null) {
         indexById[studentId] = students.length;
@@ -415,9 +428,15 @@
   var termData = null;
   var activeTerm = "";
 
-  function matchingTermIds() {
-    if (!activeTerm || !termData || !window.TCGCTerms) return null;
-    return window.TCGCTerms.studentIds(termData, activeTerm);
+  function updateImportState() {
+    if (!importButton) return;
+
+    var ready = Boolean(activeTerm);
+
+    importButton.disabled = !ready;
+    importButton.title = ready
+      ? "Import students for " + activeTerm
+      : "Select a semester / academic year first";
   }
 
   function refreshTermData(force) {
@@ -427,17 +446,18 @@
       termData = data;
       window.TCGCTerms.fillSelect(termSelect, data);
       activeTerm = termSelect.value;
+      updateImportState();
       render();
     });
   }
 
   function render() {
     var all = readStore().sort(sortStudents);
-    var termIds = matchingTermIds();
 
-    if (termIds) {
+    if (activeTerm) {
       all = all.filter(function (student) {
-        return termIds[api.normalizeStudentId(student.studentId)];
+        var terms = Array.isArray(student.terms) ? student.terms : [];
+        return terms.indexOf(activeTerm) !== -1;
       });
     }
 
@@ -848,6 +868,14 @@
         );
         return;
       }
+      if (!activeTerm) {
+        setStatus(
+          "Select a semester / academic year in the filter above before importing students.",
+          "error"
+        );
+        if (termSelect) termSelect.focus();
+        return;
+      }
       if (!window.XLSX) {
         setStatus("Excel support didn't load. Reload the page and try again.", "error");
         return;
@@ -900,6 +928,7 @@
   if (termSelect) {
     termSelect.addEventListener("change", function () {
       activeTerm = termSelect.value;
+      updateImportState();
       render();
     });
   }
@@ -907,6 +936,7 @@
   render();
   syncFromFirebase();
   refreshTermData();
+  updateImportState();
 
   if (!COUNCIL) {
     setStatus(

@@ -250,6 +250,8 @@
   }
 
   function studentFields(student) {
+    var terms = Array.isArray(student.terms) ? student.terms : [];
+
     return {
       studentId: { stringValue: String(student.studentId || "") },
       council: { stringValue: String(student.council || "").toUpperCase() },
@@ -259,6 +261,13 @@
       program: { stringValue: student.program || "" },
       year: { stringValue: student.year || "" },
       classification: { stringValue: student.classification || "" },
+      terms: {
+        arrayValue: {
+          values: terms.map(function (term) {
+            return { stringValue: String(term) };
+          })
+        }
+      },
       updatedAt: { timestampValue: new Date().toISOString() }
     };
   }
@@ -306,7 +315,10 @@
       middleName: fieldValue(fields, "middleName"),
       program: fieldValue(fields, "program"),
       year: fieldValue(fields, "year"),
-      classification: fieldValue(fields, "classification")
+      classification: fieldValue(fields, "classification"),
+      terms: (decodeValue(fields.terms) || []).map(function (term) {
+        return String(term);
+      })
     };
   }
 
