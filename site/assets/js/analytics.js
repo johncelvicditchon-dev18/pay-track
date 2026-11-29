@@ -285,7 +285,7 @@
     if (!total) {
       chartEl.innerHTML = activeTerm
         ? '<div class="chart-empty"><p>No students recorded for this term.</p>' +
-          "<small>Choose another semester / academic year or go back to ALL SEMESTERS / AY.</small></div>"
+          "<small>Choose another semester / academic year or go back to ALL SEMESTERS / ACADEMIC YEAR.</small></div>"
         : '<div class="chart-empty"><p>No enrollment data yet.</p>' +
           "<small>Import a student list in the Students tab to plot the chart.</small></div>";
       return;

@@ -143,7 +143,7 @@
     var current = select.value;
 
     select.innerHTML =
-      '<option value="">ALL SEMESTERS / AY</option>' +
+      '<option value="">ALL SEMESTERS / ACADEMIC YEAR</option>' +
       terms
         .map(function (term) {
           return '<option value="' + esc(term) + '">' + esc(term) + "</option>";

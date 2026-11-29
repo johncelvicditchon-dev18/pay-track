@@ -165,7 +165,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML =
-          "<p>No payment types for this term.</p><small>Choose another semester / academic year or go back to ALL SEMESTERS / AY.</small>";
+          "<p>No payment types for this term.</p><small>Choose another semester / academic year or go back to ALL SEMESTERS / ACADEMIC YEAR.</small>";
       }
       return;
     }

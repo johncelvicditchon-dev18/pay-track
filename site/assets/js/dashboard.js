@@ -158,7 +158,7 @@
     students: "Students",
     payments: "Payment Record",
     "payment-types": "Payment Types",
-    semesters: "Semester / AY"
+    semesters: "Semester / Academic Year"
   };
 
   var viewLinks = document.querySelectorAll("[data-view]");

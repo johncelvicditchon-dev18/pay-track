@@ -300,7 +300,7 @@
           setCreateHint("Semester / academic year created.", "success");
           if (api.toast) {
             api.toast(
-              "Semester / AY created",
+              "Semester / Academic Year created",
               semester + " · " + academicYear,
               "success"
             );
