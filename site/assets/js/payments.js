@@ -21,6 +21,7 @@
   var tableFoot = document.getElementById("payments-foot");
   var filterSelect = document.getElementById("payment-record-filter");
   var termSelect = document.getElementById("payment-record-term");
+  var termNote = document.getElementById("payments-term-note");
   var searchInput = document.getElementById("payment-record-search");
   var typeRows = document.getElementById("payment-type-rows");
   var totalEl = document.getElementById("payment-total");
@@ -190,6 +191,16 @@
       return termOk && filterOk;
     });
     var table = tableWrap ? tableWrap.querySelector(".payments-table") : null;
+
+    if (termNote) {
+      termNote.textContent = term
+        ? "Showing all " +
+          allStudents.length +
+          " imported students. Payment columns are filtered to " +
+          term +
+          "."
+        : "";
+    }
 
     if (table) {
       table.classList.toggle("is-filtered", Boolean(filter) && columns.length === 1);
