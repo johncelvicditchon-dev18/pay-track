@@ -538,7 +538,7 @@
 
       if (visible.length === 0) {
         emptyState.innerHTML = activeTerm
-          ? "<p>No students recorded for this semester.</p><small>Choose another semester / academic year or go back to ALL SEMESTERS / ACADEMIC YEAR.</small>"
+          ? "<p>No students recorded for this semester.</p><small>Choose another semester / academic year.</small>"
           : all.length === 0
           ? (COUNCIL
               ? "<p>No student records yet.</p><small>Use <strong>Import Excel</strong> or download the template to get started. Records are shared with every officer in " +

@@ -142,15 +142,20 @@
     var terms = options(data);
     var current = select.value;
 
-    select.innerHTML =
-      '<option value="">ALL SEMESTERS / ACADEMIC YEAR</option>' +
-      terms
-        .map(function (term) {
-          return '<option value="' + esc(term) + '">' + esc(term) + "</option>";
-        })
-        .join("");
+    if (!terms.length) {
+      select.innerHTML =
+        '<option value="" disabled selected>NO SEMESTER / ACADEMIC YEAR YET</option>';
+      select.value = "";
+      return;
+    }
 
-    select.value = terms.indexOf(current) !== -1 ? current : "";
+    select.innerHTML = terms
+      .map(function (term) {
+        return '<option value="' + esc(term) + '">' + esc(term) + "</option>";
+      })
+      .join("");
+
+    select.value = terms.indexOf(current) !== -1 ? current : terms[0];
   }
 
   function studentIds(data, term) {
