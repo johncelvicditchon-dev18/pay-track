@@ -1692,10 +1692,11 @@ html:has(.dashboard-page) {
 }
 
 .pay-filter select {
-  width: 190px;
+  width: 220px;
   min-width: 0;
   max-width: 100%;
-  padding: 0.5rem 30px 0.5rem 0.65rem;
+  height: 40px;
+  padding: 0 30px 0 0.7rem;
   border: 1px solid var(--line);
   border-radius: 9px;
   background-color: #fffdfa;
@@ -1753,6 +1754,7 @@ html:has(.dashboard-page) {
 .pay-filter .records-search {
   flex: 1 1 220px;
   min-width: 180px;
+  height: 40px;
   padding: 0 12px;
   color: var(--ink);
   font-size: 0.8rem;
@@ -1762,7 +1764,7 @@ html:has(.dashboard-page) {
 }
 
 .pay-filter .records-search input {
-  padding: 10px 0;
+  padding: 0;
   font-size: 0.8rem;
 }
 
@@ -2218,10 +2220,11 @@ html:has(.dashboard-page) {
 }
 
 .term-filter select {
-  width: 210px;
+  width: 220px;
   min-width: 0;
   max-width: 100%;
-  padding: 0.5rem 30px 0.5rem 0.65rem;
+  height: 40px;
+  padding: 0 30px 0 0.7rem;
   border: 1px solid var(--line);
   border-radius: 9px;
   background-color: #fffdfa;
@@ -2252,23 +2255,31 @@ html:has(.dashboard-page) {
 /* Students toolbar: keep every control the same compact height */
 #students .records-toolbar {
   align-items: flex-end;
+  flex-wrap: nowrap;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
 }
 
 #students .records-actions {
+  flex: none;
+  flex-wrap: nowrap;
   gap: 8px;
 }
 
 #students .records-actions .btn,
 #students .term-filter select,
 #students .records-search {
-  height: 44px;
+  height: 40px;
 }
 
 #students .records-actions .btn {
-  padding: 0 1.05rem;
+  padding: 0 1rem;
   font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+#students .term-filter {
+  flex: none;
 }
 
 #students .term-filter select {
@@ -2277,8 +2288,9 @@ html:has(.dashboard-page) {
 }
 
 #students .records-search {
-  flex: 1 1 240px;
-  max-width: 360px;
+  flex: 1 1 200px;
+  min-width: 180px;
+  max-width: none;
   margin-left: auto;
   padding: 0 12px;
   border-radius: 10px;
@@ -2292,6 +2304,7 @@ html:has(.dashboard-page) {
 @media (max-width: 720px) {
   #students .records-toolbar {
     align-items: stretch;
+    flex-wrap: wrap;
   }
 
   #students .records-actions,
