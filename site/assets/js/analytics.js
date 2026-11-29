@@ -14,6 +14,7 @@
   var countEl = document.getElementById("analytics-count");
   var noteEl = document.getElementById("analytics-note");
   var termSelect = document.getElementById("analytics-term");
+  var legendTextEl = document.getElementById("analytics-legend-text");
 
   if (!chartEl) return;
 
@@ -277,6 +278,9 @@
     if (totalEl) totalEl.textContent = String(total);
     if (countEl) {
       countEl.textContent = total + (total === 1 ? " student" : " students");
+    }
+    if (legendTextEl) {
+      legendTextEl.textContent = "Enrolled students: " + total;
     }
     if (averageEl) averageEl.textContent = String(average);
     if (peakEl) peakEl.textContent = highest && highest.value > 0 ? highest.label : "—";
