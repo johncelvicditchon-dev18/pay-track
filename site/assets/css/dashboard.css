@@ -1778,6 +1778,10 @@ html:has(.dashboard-page) {
   margin-left: 0;
 }
 
+.pay-filter .pay-filter__type:first-of-type {
+  margin-left: auto;
+}
+
 /* floating totals row */
 .payments-table tfoot td {
   position: sticky;
@@ -2281,6 +2285,7 @@ html:has(.dashboard-page) {
 
 #students .term-filter {
   flex: none;
+  margin-left: auto;
 }
 
 #students .term-filter select {
@@ -2292,7 +2297,7 @@ html:has(.dashboard-page) {
   flex: 0 1 280px;
   min-width: 200px;
   max-width: 280px;
-  margin-left: auto;
+  margin-left: 0;
   padding: 0 12px;
   border-radius: 10px;
 }
