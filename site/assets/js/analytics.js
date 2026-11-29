@@ -296,11 +296,8 @@
     }
 
     if (!total) {
-      chartEl.innerHTML = activeTerm
-        ? '<div class="chart-empty"><p>No students recorded for this term.</p>' +
-          "<small>Choose another semester / academic year.</small></div>"
-        : '<div class="chart-empty"><p>No enrollment data yet.</p>' +
-          "<small>Import a student list in the Students tab to plot the chart.</small></div>";
+      chartEl.innerHTML =
+        '<div class="chart-empty"><p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p></div>';
       return;
     }
 

@@ -619,7 +619,7 @@
         groupsEl.innerHTML =
           activeCouncil || activeSemester
             ? '<div class="student-empty"><p>No records match the selected filters.</p><small>Choose a different council/organization or semester.</small></div>'
-            : '<div class="student-empty"><p>No charges posted yet.</p><small>Your assessment will appear here once the Finance Office posts it.</small></div>';
+            : '<div class="student-empty"><p>NO RECORDED PAYMENT TRANSACTIONS</p></div>';
       }
       return;
     }

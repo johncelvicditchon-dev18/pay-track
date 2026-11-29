@@ -548,14 +548,10 @@
       emptyState.hidden = visible.length !== 0;
 
       if (visible.length === 0) {
-        emptyState.innerHTML = activeTerm
-          ? "<p>No students recorded for this semester.</p><small>Choose another semester / academic year.</small>"
-          : all.length === 0
-          ? (COUNCIL
-              ? "<p>No student records yet.</p><small>Use <strong>Import Excel</strong> or download the template to get started. Records are shared with every officer in " +
-                COUNCIL +
-                ".</small>"
-              : "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>")
+        emptyState.innerHTML = !COUNCIL
+          ? "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>"
+          : activeTerm || all.length === 0
+          ? "<p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
           : "<p>No students match your search.</p><small>Try a different name, ID, program, year, or classification.</small>";
       }
     }

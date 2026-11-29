@@ -249,12 +249,8 @@
         empty.hidden = false;
         empty.innerHTML = !allStudents.length
           ? "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>"
-          : !term
-          ? "<p>No visible semester / academic year.</p><small>Create or show one in the Semester / Academic Year tab.</small>"
-          : !termStudents.length
-          ? "<p>No students imported for " +
-            esc(term) +
-            ".</p><small>Import the class list while this semester / academic year is selected.</small>"
+          : !term || !termStudents.length
+          ? "<p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
           : "<p>No students match your search.</p><small>Try another Student ID or name.</small>";
       }
       return;
