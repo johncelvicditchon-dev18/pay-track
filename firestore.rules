@@ -40,6 +40,16 @@ service cloud.firestore {
         && resource.data.council == signedInCouncil();
     }
 
+    // Semester / academic year catalog. Terms are reused as filters in every
+    // tab, so they are publicly readable like payment types.
+    match /semesters/{semesterId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.council == signedInCouncil();
+      allow delete: if request.auth != null
+        && resource.data.council == signedInCouncil();
+    }
+
     // Payment records. Document ID = "<council>::<studentId>". Students look up
     // their own record from the public tracker with just a Student ID, so reads
     // are public. Only officers of that council can add or update charges.

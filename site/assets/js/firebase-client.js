@@ -12,6 +12,7 @@
   var COLLECTION = "students";
   var PAYMENTS_COLLECTION = "paymentRecords";
   var TYPES_COLLECTION = "paymentTypes";
+  var SEMESTERS_COLLECTION = "semesters";
   var BATCH_SIZE = 450;
   var BASE_URL =
     "https://firestore.googleapis.com/v1/projects/" +
@@ -1062,6 +1063,109 @@
         }
         return true;
       });
+  };
+
+  /* ---------- semester / academic year catalog ---------- */
+  function semesterFromDocument(document) {
+    var item = decodeFields(document.fields || {});
+    item.id = String(document.name || "").split("/").pop();
+    item.locked = Boolean(item.locked);
+    return item;
+  }
+
+  client.listSemesters = function (council) {
+    var code = String(council || "").toUpperCase();
+    if (!code) return Promise.resolve([]);
+
+    return queryDocuments(SEMESTERS_COLLECTION, "council", code).then(
+      function (documents) {
+        return documents
+          .map(semesterFromDocument)
+          .sort(function (a, b) {
+            var first = String(a.createdAt || "");
+            var second = String(b.createdAt || "");
+
+            if (first && second) return second.localeCompare(first);
+
+            return String(a.label || "").localeCompare(String(b.label || ""));
+          });
+      }
+    );
+  };
+
+  client.createSemester = function (item) {
+    var payload = Object.assign({ locked: false }, item, {
+      locked: Boolean(item.locked)
+    });
+
+    return authorizedFetch(BASE_URL + "/" + SEMESTERS_COLLECTION + KEY_PARAM, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ fields: encodeFields(payload) })
+    })
+      .then(readJson)
+      .then(semesterFromDocument);
+  };
+
+  client.updateSemester = function (semesterId, updates) {
+    var path = SEMESTERS_COLLECTION + "/" + encodeURIComponent(semesterId);
+
+    return getDocumentOrNull(path).then(function (document) {
+      if (!document) throw makeError("Semester not found.", "not-found");
+
+      var item = decodeFields(document.fields || {});
+
+      if (updates.semester) {
+        item.semester = String(updates.semester).trim().toUpperCase();
+      }
+      if (updates.academicYear) {
+        item.academicYear = String(updates.academicYear).trim();
+      }
+
+      item.label =
+        (item.semester || "") +
+        (item.academicYear ? " · " + item.academicYear : "");
+
+      return patchDocument(path, item).then(function () {
+        return item;
+      });
+    });
+  };
+
+  client.setSemesterLock = function (semesterId, locked) {
+    var path = SEMESTERS_COLLECTION + "/" + encodeURIComponent(semesterId);
+
+    return getDocumentOrNull(path).then(function (document) {
+      if (!document) throw makeError("Semester not found.", "not-found");
+
+      var item = decodeFields(document.fields || {});
+      item.locked = Boolean(locked);
+
+      return patchDocument(path, item).then(function () {
+        return item;
+      });
+    });
+  };
+
+  client.deleteSemester = function (semesterId) {
+    return authorizedFetch(
+      BASE_URL +
+        "/" +
+        SEMESTERS_COLLECTION +
+        "/" +
+        encodeURIComponent(semesterId) +
+        KEY_PARAM,
+      {
+        method: "DELETE"
+      }
+    ).then(function (response) {
+      if (!response.ok) {
+        throw makeError("Could not delete the semester.", "delete-failed");
+      }
+      return true;
+    });
   };
 
   client.addCharge = function (options) {

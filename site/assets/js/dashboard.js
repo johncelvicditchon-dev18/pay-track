@@ -157,7 +157,8 @@
     accounts: "Accounts",
     students: "Students",
     payments: "Payment Record",
-    "payment-types": "Payment Types"
+    "payment-types": "Payment Types",
+    semesters: "Semester / AY"
   };
 
   var viewLinks = document.querySelectorAll("[data-view]");
@@ -201,6 +202,9 @@
       typeof window.TCGCRefreshPaymentTypes === "function"
     ) {
       window.TCGCRefreshPaymentTypes();
+    }
+    if (name === "semesters" && typeof window.TCGCRefreshSemesters === "function") {
+      window.TCGCRefreshSemesters();
     }
 
     if (isMobile()) closeMobileNav();

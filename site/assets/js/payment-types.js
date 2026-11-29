@@ -12,21 +12,14 @@
   var COUNCIL = session && session.council ? api.normalizeCouncil(session.council) : "";
 
   var form = document.getElementById("payment-type-form");
-  var semesterSelect = document.getElementById("type-semester");
-  var academicYearInput = document.getElementById("type-academic-year");
   var nameInput = document.getElementById("payment-type-name");
   var amountInput = document.getElementById("payment-type-amount");
   var hint = document.getElementById("payment-hint");
+  var termNote = document.getElementById("payment-term-note");
   var body = document.getElementById("payment-types-body");
   var tableWrap = document.getElementById("payment-types-table-wrap");
   var empty = document.getElementById("payment-types-empty");
   var termSelect = document.getElementById("payment-types-term");
-
-  /*
-   * Maintain the semester list here. Add another value and redeploy the site;
-   * the dropdown is generated from this array.
-   */
-  var SEMESTERS = ["1ST SEMESTER", "2ND SEMESTER"];
 
   var dialog = document.getElementById("payment-type-dialog");
   var editForm = document.getElementById("payment-type-edit-form");
@@ -45,6 +38,7 @@
 
   var types = [];
   var editingType = null;
+  var termData = null;
 
   function money(value) {
     return (
@@ -100,22 +94,24 @@
     hint.setAttribute("data-state", tone || "");
   }
 
-  function fillSemesters() {
-    if (!semesterSelect) return;
-
-    semesterSelect.innerHTML =
-      '<option value="" disabled selected>Select semester</option>' +
-      SEMESTERS.map(function (semester) {
-        return '<option value="' + esc(semester) + '">' + esc(semester) + "</option>";
-      }).join("");
-  }
-
   function openCreateDialog() {
     if (!createDialog) return;
+
+    var term = termSelect ? termSelect.value : "";
+
+    if (!term) {
+      setHint(
+        "Select a semester / academic year in the filter above before creating a payment type.",
+        "error"
+      );
+      if (termSelect) termSelect.focus();
+      return;
+    }
 
     setHint("");
     if (nameInput) nameInput.value = "";
     if (amountInput) amountInput.value = "";
+    if (termNote) termNote.textContent = "For " + term;
 
     if (typeof createDialog.showModal === "function") createDialog.showModal();
     else createDialog.setAttribute("open", "open");
@@ -131,11 +127,16 @@
     else createDialog.removeAttribute("open");
   }
 
-  fillSemesters();
-
-  function fillTermOptions() {
+  function fillTermOptions(data) {
     if (!termSelect || !window.TCGCTerms) return;
-    window.TCGCTerms.fillSelect(termSelect, { types: types, records: [] });
+
+    if (data) termData = data;
+
+    window.TCGCTerms.fillSelect(termSelect, termData || {
+      types: types,
+      records: [],
+      semesters: []
+    });
   }
 
   function render() {
@@ -234,10 +235,14 @@
       return;
     }
 
-    window.TCGCFirebase.listPaymentTypes(COUNCIL)
-      .then(function (rows) {
-        types = rows || [];
-        fillTermOptions();
+    var termsPromise = window.TCGCTerms
+      ? window.TCGCTerms.load(true)
+      : Promise.resolve(null);
+
+    Promise.all([window.TCGCFirebase.listPaymentTypes(COUNCIL), termsPromise])
+      .then(function (results) {
+        types = results[0] || [];
+        fillTermOptions(results[1]);
         render();
       })
       .catch(function (error) {
@@ -249,10 +254,7 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    var semester = semesterSelect ? semesterSelect.value : "";
-    var academicYear = academicYearInput
-      ? academicYearInput.value.trim()
-      : "";
+    var term = termSelect ? termSelect.value : "";
     var name = nameInput ? nameInput.value.trim().toUpperCase() : "";
     var amount = amountInput ? Number(amountInput.value) : 0;
 
@@ -260,14 +262,12 @@
       setHint("Your account has no Council/Organization assigned.", "error");
       return;
     }
-    if (!semester) {
-      setHint("Select the semester.", "error");
-      if (semesterSelect) semesterSelect.focus();
-      return;
-    }
-    if (!/^\d{4}\s*-\s*\d{4}$/.test(academicYear)) {
-      setHint("Use an academic year like 2026-2027.", "error");
-      if (academicYearInput) academicYearInput.focus();
+    if (!term) {
+      setHint(
+        "Select a semester / academic year in the filter above before creating a payment type.",
+        "error"
+      );
+      if (termSelect) termSelect.focus();
       return;
     }
     if (!name) {
@@ -280,6 +280,18 @@
       if (amountInput) amountInput.focus();
       return;
     }
+
+    var semesterItem =
+      termData && window.TCGCTerms
+        ? window.TCGCTerms.findSemester(termData, term)
+        : null;
+    var termParts = String(term).split(" · ");
+    var semester = semesterItem
+      ? String(semesterItem.semester || "").trim()
+      : (termParts[0] || "").trim();
+    var academicYear = semesterItem
+      ? String(semesterItem.academicYear || "").trim()
+      : (termParts[1] || "").trim();
 
     var label = semester + " - " + academicYear + " | " + name;
     var submit = form.querySelector('button[type="submit"]');
@@ -296,6 +308,7 @@
       createdAt: new Date().toISOString()
     })
       .then(function () {
+        if (window.TCGCTerms) window.TCGCTerms.invalidate();
         closeCreateDialog();
         setHint("Payment type created: " + label + " · " + money(amount), "success");
         if (api.toast) {

@@ -68,17 +68,25 @@
       window.TCGCFirebase && window.TCGCFirebase.loadPayments
         ? window.TCGCFirebase.loadPayments(COUNCIL)
         : Promise.resolve([]);
+    var semestersPromise =
+      window.TCGCFirebase && window.TCGCFirebase.listSemesters
+        ? window.TCGCFirebase.listSemesters(COUNCIL)
+        : Promise.resolve([]);
 
-    pending = Promise.all([typesPromise, recordsPromise])
+    pending = Promise.all([typesPromise, recordsPromise, semestersPromise])
       .then(function (results) {
-        cache = { types: results[0] || [], records: results[1] || [] };
+        cache = {
+          types: results[0] || [],
+          records: results[1] || [],
+          semesters: results[2] || []
+        };
         pending = null;
         return cache;
       })
       .catch(function (error) {
         console.warn("[terms] Could not load term data:", error);
         pending = null;
-        return { types: [], records: [] };
+        return { types: [], records: [], semesters: [] };
       });
 
     return pending;
@@ -87,12 +95,23 @@
   function options(data) {
     var seen = {};
     var values = [];
+    var hidden = {};
+
+    (data && data.semesters ? data.semesters : []).forEach(function (item) {
+      var term = termFrom(item);
+      if (!term) return;
+      if (item.locked) hidden[term] = true;
+    });
 
     function add(term) {
-      if (!term || seen[term]) return;
+      if (!term || hidden[term] || seen[term]) return;
       seen[term] = true;
       values.push(term);
     }
+
+    (data && data.semesters ? data.semesters : []).forEach(function (item) {
+      if (!item.locked) add(termFrom(item));
+    });
 
     (data && data.types ? data.types : []).forEach(function (type) {
       add(termFrom(type));
@@ -105,6 +124,16 @@
     });
 
     return values.sort(sortTerms);
+  }
+
+  function findSemester(data, term) {
+    var list = data && data.semesters ? data.semesters : [];
+
+    return (
+      list.filter(function (item) {
+        return termFrom(item) === term;
+      })[0] || null
+    );
   }
 
   function fillSelect(select, data) {
@@ -151,6 +180,7 @@
     load: load,
     options: options,
     fillSelect: fillSelect,
+    findSemester: findSemester,
     studentIds: studentIds,
     termFrom: termFrom,
     invalidate: invalidate

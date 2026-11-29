@@ -461,28 +461,14 @@
     }
   }
 
-  function fillTermSelect() {
-    if (!termSelect) return;
+  function fillTermSelect(data) {
+    if (!termSelect || !window.TCGCTerms) return;
 
-    var current = termSelect.value;
-    var terms = {};
-
-    types.forEach(function (type) {
-      var term = termOf(type);
-      if (term) terms[term] = true;
+    window.TCGCTerms.fillSelect(termSelect, data || {
+      types: types,
+      records: [],
+      semesters: []
     });
-
-    var list = Object.keys(terms).sort(compareTerms);
-
-    termSelect.innerHTML =
-      '<option value="">ALL SEMESTERS / AY</option>' +
-      list
-        .map(function (term) {
-          return '<option value="' + esc(term) + '">' + esc(term) + "</option>";
-        })
-        .join("");
-
-    termSelect.value = terms[current] ? current : "";
   }
 
   function loadTypes() {
@@ -490,10 +476,14 @@
       return;
     }
 
-    window.TCGCFirebase.listPaymentTypes(COUNCIL)
-      .then(function (rows) {
-        types = rows || [];
-        fillTermSelect();
+    var termsPromise = window.TCGCTerms
+      ? window.TCGCTerms.load()
+      : Promise.resolve(null);
+
+    Promise.all([window.TCGCFirebase.listPaymentTypes(COUNCIL), termsPromise])
+      .then(function (results) {
+        types = results[0] || [];
+        fillTermSelect(results[1]);
         fillTypeSelect();
         render();
 
