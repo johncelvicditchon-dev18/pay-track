@@ -216,7 +216,7 @@
           return destinations[nextView] || "dashboard.html";
         }
 
-        function finish(account, idToken, refreshToken) {
+        function finish(account, idToken, refreshToken, uid) {
           if (window.TCGCFirebase && window.TCGCFirebase.setAuthToken) {
             window.TCGCFirebase.setAuthToken(idToken || "");
           }
@@ -232,12 +232,17 @@
               position: account.position || "",
               yearLevel: account.yearLevel || "",
               council: account.council || "",
+              uid: uid || "",
               idToken: idToken || "",
               refreshToken: refreshToken || "",
               signedInAt: new Date().toISOString()
             },
             Boolean(loginRemember && loginRemember.checked)
           );
+
+          if (window.TCGCFirebase && window.TCGCFirebase.ensureProfile) {
+            window.TCGCFirebase.ensureProfile();
+          }
 
           api.toast(
             "Welcome back, " +
@@ -299,7 +304,8 @@
                   council: profile.council || (local && local.council) || ""
                 },
                 result.idToken,
-                result.refreshToken
+                result.refreshToken,
+                result.uid
               );
             })
             .catch(function (error) {

@@ -29,6 +29,12 @@
     return;
   }
 
+  // Self-heal a missing or case-mismatched users/{uid}.council profile so
+  // council-scoped writes are not rejected by Firestore rules.
+  if (window.TCGCFirebase && window.TCGCFirebase.ensureProfile) {
+    window.TCGCFirebase.ensureProfile();
+  }
+
   var NAV_KEY = "tcgc_paytrack_nav";
   var shell = document.getElementById("dash-shell");
   var sideNav = document.getElementById("side-nav");

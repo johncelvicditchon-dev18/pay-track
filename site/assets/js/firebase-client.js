@@ -68,6 +68,7 @@
 
           token = data.id_token || null;
           tokenPromise = token ? Promise.resolve(token) : null;
+          client.authError = null;
 
           if (window.TCGC && window.TCGC.updateSession) {
             window.TCGC.updateSession({
@@ -621,6 +622,77 @@
       KEY_PARAM
     );
   }
+
+  function tokenUid(idToken) {
+    try {
+      var part = String(idToken || "").split(".")[1];
+      if (!part) return "";
+
+      var base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      var padding = base64 + "===".slice((base64.length + 3) % 4);
+      var payload = JSON.parse(window.atob(padding));
+
+      return payload.user_id || payload.sub || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function patchProfile(uid, data) {
+    return authorizedFetch(userDocUrl(uid), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: encodeFields(data) })
+    }).then(readJson);
+  }
+
+  /*
+   * Firestore rules compare the written council with users/{uid}.council.
+   * Repair a missing or case-mismatched profile so officers are not blocked
+   * from writing after logging in.
+   */
+  client.ensureProfile = function () {
+    var session = storedSession();
+    if (!session) return Promise.resolve(null);
+
+    var uid = String(session.uid || tokenUid(session.idToken) || "");
+    var council = String(session.council || "").trim().toUpperCase();
+
+    if (!uid || !council) return Promise.resolve(null);
+
+    return authorizedFetch(userDocUrl(uid), {})
+      .then(function (response) {
+        if (response.status === 404) {
+          return patchProfile(uid, {
+            name: session.name || "",
+            studentId: session.studentId || "",
+            position: session.position || "",
+            yearLevel: session.yearLevel || "",
+            council: council,
+            createdAt: new Date().toISOString()
+          });
+        }
+
+        if (!response.ok) return null;
+
+        return response.json().then(function (document) {
+          var profile = profileFromDocument(document);
+
+          if (String(profile.council || "").toUpperCase() === council) {
+            return profile;
+          }
+
+          return patchProfile(uid, { council: council }).then(function () {
+            profile.council = council;
+            return profile;
+          });
+        });
+      })
+      .catch(function (error) {
+        console.warn("[firebase] Could not verify the officer profile:", error);
+        return null;
+      });
+  };
 
   client.createAccount = function (account) {
     var email = studentEmail(account.studentId);

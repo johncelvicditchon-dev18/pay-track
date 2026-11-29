@@ -137,7 +137,7 @@
 
     if (code === "permission-denied") {
       if (authError) {
-        return "Your session expired, or this account is not allowed to write. Log out and log in again, then deploy the latest firestore.rules.";
+        return "Your session needs to be renewed. Log out, log in again, and if it persists deploy the latest firestore.rules.";
       }
       return "Firestore denied access. Log out and log in again, then deploy the latest firestore.rules.";
     }
