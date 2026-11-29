@@ -279,15 +279,18 @@
   }
 
   /* ---------- logout ---------- */
+  var brandLink = document.querySelector(".side-brand");
+  if (brandLink) {
+    brandLink.addEventListener("click", function (event) {
+      event.preventDefault();
+    });
+  }
+
   var logoutButton = document.getElementById("dash-logout");
   if (logoutButton) {
     logoutButton.addEventListener("click", function () {
       api.clearSession();
-      api.toast("Signed out", "You have been logged out of PayTrack.", "info");
-
-      window.setTimeout(function () {
-        window.location.href = "../index.html";
-      }, 650);
+      window.location.href = "../index.html";
     });
   }
 
