@@ -229,6 +229,22 @@ body.student-page.is-dashboard #student-groups .student-empty {
 }
 
 /* ---------- loaded dashboard ---------- */
+/* Printable statement */
+.student-print-doc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.print-doc-head,
+.print-meta,
+.print-summary,
+.print-signatures,
+.print-note {
+  display: none;
+}
+
 .student-table-wrap {
   flex: 1;
   min-height: 0;
@@ -516,6 +532,10 @@ body.student-page.is-dashboard #student-groups .student-empty {
 }
 
 @media print {
+  @page {
+    margin: 13mm;
+  }
+
   body.student-page,
   body.student-page.is-dashboard {
     height: auto !important;
@@ -580,6 +600,176 @@ body.student-page.is-dashboard #student-groups .student-empty {
 
   .student-table-wrap::-webkit-scrollbar {
     display: none;
+  }
+
+  .student-print-doc,
+  #student-groups {
+    display: block !important;
+  }
+
+  .print-doc-head {
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #14603f;
+  }
+
+  .print-doc-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .print-doc-brand img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .print-doc-brand strong {
+    display: block;
+    color: #0d3f2d;
+    font-size: 12pt;
+    letter-spacing: 0.02em;
+  }
+
+  .print-doc-brand span {
+    display: block;
+    margin-top: 2px;
+    color: #5c6b63;
+    font-size: 8pt;
+  }
+
+  .print-doc-title {
+    text-align: right;
+  }
+
+  .print-doc-title h1 {
+    margin: 0;
+    color: #0d3f2d;
+    font-size: 14pt;
+    letter-spacing: 0.08em;
+  }
+
+  .print-doc-title p {
+    margin: 2px 0 0;
+    color: #5c6b63;
+    font-size: 7.5pt;
+  }
+
+  .print-meta {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 24px;
+    margin: 12px 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #cddad3;
+    border-radius: 4px;
+    background: #f7fbf8;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-meta > div {
+    display: flex;
+    gap: 8px;
+    font-size: 8.5pt;
+  }
+
+  .print-meta dt {
+    min-width: 118px;
+    color: #5c6b63;
+    font-size: 7.5pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .print-meta dd {
+    margin: 0;
+    color: #16241d;
+  }
+
+  .print-summary {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .print-summary > div {
+    padding: 9px 12px;
+    border: 1px solid #cddad3;
+    border-radius: 4px;
+    background: #f7fbf8;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-summary span {
+    display: block;
+    color: #5c6b63;
+    font-size: 7pt;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .print-summary strong {
+    display: block;
+    margin-top: 3px;
+    color: #0d3f2d;
+    font-size: 11pt;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .print-summary .is-balance strong {
+    color: #a5372b;
+  }
+
+  .print-signatures {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    margin-top: 30px;
+  }
+
+  .print-signatures > div {
+    text-align: center;
+  }
+
+  .print-signatures span {
+    display: block;
+    color: #5c6b63;
+    font-size: 7.5pt;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .print-signatures i {
+    display: block;
+    height: 22px;
+    margin-top: 4px;
+    border-bottom: 1px solid #3d4a43;
+  }
+
+  .print-signatures small {
+    display: block;
+    margin-top: 3px;
+    color: #5c6b63;
+    font-size: 7.5pt;
+  }
+
+  .print-note {
+    display: block !important;
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #d7e2db;
+    color: #5c6b63;
+    font-size: 7pt;
+    line-height: 1.4;
+    text-align: center;
   }
 }
 
