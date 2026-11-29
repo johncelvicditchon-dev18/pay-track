@@ -24,6 +24,7 @@
 
   var allRecords = [];
   var rosterCouncils = [];
+  var createdTerms = [];
   var activeCouncil = "";
   var activeSemester = "";
 
@@ -114,6 +115,7 @@
 
     allRecords = [];
     rosterCouncils = [];
+    createdTerms = [];
     activeCouncil = "";
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";
@@ -281,6 +283,10 @@
     if (semesterFilter) {
       var semesters = {};
 
+      (createdTerms || []).forEach(function (term) {
+        if (term) semesters[term] = true;
+      });
+
       records.forEach(function (record) {
         (Array.isArray(record.charges) ? record.charges : []).forEach(
           function (charge) {
@@ -307,6 +313,47 @@
     }
 
     updatePrintState();
+  }
+
+  function loadCreatedTerms(records) {
+    if (!window.TCGCFirebase || !window.TCGCFirebase.listSemesters) {
+      return Promise.resolve([]);
+    }
+
+    var councils = {};
+
+    (rosterCouncils || []).forEach(function (council) {
+      var code = String(council || "").trim().toUpperCase();
+      if (code) councils[code] = true;
+    });
+
+    (records || []).forEach(function (record) {
+      var code = String(record.council || "").trim().toUpperCase();
+      if (code) councils[code] = true;
+    });
+
+    var list = Object.keys(councils);
+
+    return Promise.all(
+      list.map(function (council) {
+        return window.TCGCFirebase.listSemesters(council).catch(function () {
+          return [];
+        });
+      })
+    ).then(function (results) {
+      var terms = {};
+
+      results.forEach(function (items) {
+        (items || []).forEach(function (item) {
+          if (item.locked) return;
+
+          var term = semesterKey(item);
+          if (term) terms[term] = true;
+        });
+      });
+
+      return Object.keys(terms);
+    });
   }
 
   function printHeaderHtml(councilLabel, semesterLabel) {
@@ -606,6 +653,7 @@
     updateIdentity(label || "", studentId);
     allRecords = [];
     rosterCouncils = [];
+    createdTerms = [];
     activeCouncil = "";
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";
@@ -690,6 +738,12 @@
         allRecords = payments.slice();
         populateFilters(allRecords);
         render(allRecords);
+
+        loadCreatedTerms(allRecords).then(function (terms) {
+          createdTerms = terms || [];
+          populateFilters(allRecords);
+          render(allRecords);
+        });
       })
       .catch(function (error) {
         console.warn("[student] Payment load failed:", error);
