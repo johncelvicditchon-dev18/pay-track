@@ -186,7 +186,7 @@
     });
 
     if (topbarTitle) topbarTitle.textContent = VIEW_TITLES[name];
-    document.title = VIEW_TITLES[name] + " - TCGC PayTrack";
+    document.title = (VIEW_TITLES[name] + " - tcgc paytrack").toLowerCase();
 
     if (name === "analytics" && typeof window.TCGCRefreshAnalytics === "function") {
       window.TCGCRefreshAnalytics();
