@@ -591,10 +591,7 @@
     if (!typeRows) return;
 
     var charges = record && Array.isArray(record.charges) ? record.charges : [];
-    var term = termSelect ? termSelect.value : "";
-    var active = visibleTypes().filter(function (type) {
-      return !term || termOf(type) === term;
-    });
+    var active = visibleTypes();
 
     if (!active.length) {
       typeRows.innerHTML =
