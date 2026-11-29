@@ -250,7 +250,7 @@
         empty.innerHTML = !allStudents.length
           ? "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>"
           : !term || !termStudents.length
-          ? "<p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
+          ? "<p>NO IMPORTED STUDENTS WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
           : "<p>No students match your search.</p><small>Try another Student ID or name.</small>";
       }
       return;

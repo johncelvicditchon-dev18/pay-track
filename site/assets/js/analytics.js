@@ -297,7 +297,7 @@
 
     if (!total) {
       chartEl.innerHTML =
-        '<div class="chart-empty"><p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p></div>';
+        '<div class="chart-empty"><p>NO IMPORTED STUDENTS WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p></div>';
       return;
     }
 

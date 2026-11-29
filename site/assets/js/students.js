@@ -551,7 +551,7 @@
         emptyState.innerHTML = !COUNCIL
           ? "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>"
           : activeTerm || all.length === 0
-          ? "<p>NO IMPORTED STUDENT WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
+          ? "<p>NO IMPORTED STUDENTS WITH SPECIFIC SEMESTER/ACADEMIC YEAR</p>"
           : "<p>No students match your search.</p><small>Try a different name, ID, program, year, or classification.</small>";
       }
     }
