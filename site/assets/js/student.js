@@ -617,9 +617,7 @@
     if (!charges.length) {
       if (groupsEl) {
         groupsEl.innerHTML =
-          activeCouncil || activeSemester
-            ? '<div class="student-empty"><p>No records match the selected filters.</p><small>Choose a different council/organization or semester.</small></div>'
-            : '<div class="student-empty"><p>NO RECORDED PAYMENT TRANSACTIONS</p></div>';
+          '<div class="student-empty"><p>NO RECORDED PAYMENT TRANSACTIONS</p></div>';
       }
       return;
     }
