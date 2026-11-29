@@ -653,6 +653,13 @@
     });
   }
 
+  var brandLink = document.querySelector(".site-header .brand");
+  if (brandLink) {
+    brandLink.addEventListener("click", function (event) {
+      event.preventDefault();
+    });
+  }
+
   var session = studentSession();
   if (session) {
     start(session.studentId, session.name || "");
