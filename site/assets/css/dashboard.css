@@ -1840,6 +1840,47 @@ html:has(.dashboard-page) {
   min-width: max-content;
 }
 
+/* Filtering to one payment type leaves four columns; spread them. */
+.payments-table.is-filtered {
+  width: 100%;
+  min-width: 100%;
+  table-layout: fixed;
+}
+
+.payments-table.is-filtered th,
+.payments-table.is-filtered td {
+  min-width: 0;
+}
+
+.payments-table.is-filtered th:first-child,
+.payments-table.is-filtered td:first-child,
+.payments-table.is-filtered th:nth-child(2),
+.payments-table.is-filtered td:nth-child(2) {
+  position: static;
+  left: auto;
+  box-shadow: none;
+}
+
+.payments-table.is-filtered th:nth-child(1),
+.payments-table.is-filtered td:nth-child(1) {
+  width: 18%;
+}
+
+.payments-table.is-filtered th:nth-child(2),
+.payments-table.is-filtered td:nth-child(2) {
+  width: 32%;
+}
+
+.payments-table.is-filtered th:nth-child(3),
+.payments-table.is-filtered td:nth-child(3) {
+  width: 30%;
+}
+
+.payments-table.is-filtered th:nth-child(4),
+.payments-table.is-filtered td:nth-child(4) {
+  width: 20%;
+}
+
 .payments-table th,
 .payments-table td {
   min-width: 130px;
@@ -2109,4 +2150,10 @@ html:has(.dashboard-page) {
   font-size: 0.62rem;
   font-weight: 700;
   white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .payments-table.is-filtered {
+    min-width: 560px;
+  }
 }

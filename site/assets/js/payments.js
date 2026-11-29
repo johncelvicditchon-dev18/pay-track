@@ -153,6 +153,11 @@
     var columns = types.filter(function (type) {
       return !filter || typeKey(type.label || type.name) === typeKey(filter);
     });
+    var table = tableWrap ? tableWrap.querySelector(".payments-table") : null;
+
+    if (table) {
+      table.classList.toggle("is-filtered", Boolean(filter) && columns.length === 1);
+    }
 
     if (!students.length) {
       if (body) body.innerHTML = "";
