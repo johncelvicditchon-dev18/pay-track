@@ -1097,7 +1097,7 @@
             var first = String(a.createdAt || "");
             var second = String(b.createdAt || "");
 
-            if (first && second) return second.localeCompare(first);
+            if (first && second) return first.localeCompare(second);
 
             return String(a.label || "").localeCompare(String(b.label || ""));
           });
