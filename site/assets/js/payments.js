@@ -166,8 +166,16 @@
     });
 
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
-    var students = query
+    var term = termSelect ? termSelect.value : "";
+    var termStudents = term
       ? allStudents.filter(function (student) {
+          var terms = Array.isArray(student.terms) ? student.terms : [];
+          return terms.indexOf(term) !== -1;
+        })
+      : allStudents;
+
+    var students = query
+      ? termStudents.filter(function (student) {
           return (
             String(student.studentId || "") +
             " " +
@@ -176,7 +184,7 @@
             .toLowerCase()
             .indexOf(query) !== -1;
         })
-      : allStudents;
+      : termStudents;
 
     var byStudent = {};
     records.forEach(function (record) {
@@ -184,7 +192,6 @@
     });
 
     var filter = filterSelect ? filterSelect.value : "";
-    var term = termSelect ? termSelect.value : "";
     var columns = visibleTypes().filter(function (type) {
       var termOk = !term || termOf(type) === term;
       var filterOk = !filter || typeKey(type.label || type.name) === typeKey(filter);
@@ -194,9 +201,10 @@
 
     if (termNote) {
       termNote.textContent = term
-        ? "Showing all " +
-          allStudents.length +
-          " imported students. Payment columns are filtered to " +
+        ? "Showing " +
+          termStudents.length +
+          (termStudents.length === 1 ? " student" : " students") +
+          " imported in " +
           term +
           "."
         : "";
@@ -213,9 +221,13 @@
       if (tableWrap) tableWrap.hidden = true;
       if (empty) {
         empty.hidden = false;
-        empty.innerHTML = allStudents.length
-          ? "<p>No students match your search.</p><small>Try another Student ID or name.</small>"
-          : "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>";
+        empty.innerHTML = !allStudents.length
+          ? "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>"
+          : !termStudents.length
+          ? "<p>No students imported for " +
+            esc(term) +
+            ".</p><small>Import the class list while this semester / academic year is selected.</small>"
+          : "<p>No students match your search.</p><small>Try another Student ID or name.</small>";
       }
       return;
     }
@@ -579,7 +591,10 @@
     if (!typeRows) return;
 
     var charges = record && Array.isArray(record.charges) ? record.charges : [];
-    var active = visibleTypes();
+    var term = termSelect ? termSelect.value : "";
+    var active = visibleTypes().filter(function (type) {
+      return !term || termOf(type) === term;
+    });
 
     if (!active.length) {
       typeRows.innerHTML =

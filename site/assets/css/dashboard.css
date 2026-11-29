@@ -1752,8 +1752,9 @@ html:has(.dashboard-page) {
 
 /* payment record student search */
 .pay-filter .records-search {
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 0 1 260px;
+  min-width: 190px;
+  max-width: 280px;
   height: 40px;
   padding: 0 12px;
   color: var(--ink);
@@ -2288,9 +2289,9 @@ html:has(.dashboard-page) {
 }
 
 #students .records-search {
-  flex: 1 1 200px;
-  min-width: 180px;
-  max-width: none;
+  flex: 0 1 280px;
+  min-width: 200px;
+  max-width: 280px;
   margin-left: auto;
   padding: 0 12px;
   border-radius: 10px;

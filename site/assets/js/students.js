@@ -742,6 +742,7 @@
       }
 
       var oldId = editingId;
+      var previous = store[index];
       var updated = {
         studentId: studentId,
         council: COUNCIL,
@@ -750,7 +751,8 @@
         middleName: middleName,
         program: editFields.program.value.trim(),
         year: editFields.year.value.trim(),
-        classification: editFields.classification.value.trim()
+        classification: editFields.classification.value.trim(),
+        terms: Array.isArray(previous.terms) ? previous.terms.slice() : []
       };
 
       store[index] = updated;
