@@ -1840,48 +1840,11 @@ html:has(.dashboard-page) {
   min-width: max-content;
 }
 
-/* Filtering to one payment type leaves four columns; spread them. */
+/* Filtering to one payment type leaves four columns; let the table fill
+   the width and share the extra space across those columns. */
 .payments-table.is-filtered {
   width: 100%;
   min-width: 100%;
-  table-layout: fixed;
-}
-
-.payments-table.is-filtered th,
-.payments-table.is-filtered td {
-  min-width: 0;
-}
-
-.payments-table.is-filtered th:first-child,
-.payments-table.is-filtered td:first-child,
-.payments-table.is-filtered th:nth-child(2),
-.payments-table.is-filtered td:nth-child(2) {
-  left: auto;
-  box-shadow: none;
-}
-
-.payments-table.is-filtered th:nth-child(1),
-.payments-table.is-filtered td:nth-child(1) {
-  width: 18%;
-  min-width: 0;
-}
-
-.payments-table.is-filtered th:nth-child(2),
-.payments-table.is-filtered td:nth-child(2) {
-  width: 32%;
-  min-width: 0;
-}
-
-.payments-table.is-filtered th:nth-child(3),
-.payments-table.is-filtered td:nth-child(3) {
-  width: 30%;
-  min-width: 0;
-}
-
-.payments-table.is-filtered th:nth-child(4),
-.payments-table.is-filtered td:nth-child(4) {
-  width: 20%;
-  min-width: 0;
 }
 
 .payments-table th,
@@ -2157,6 +2120,6 @@ html:has(.dashboard-page) {
 
 @media (max-width: 720px) {
   .payments-table.is-filtered {
-    min-width: 560px;
+    min-width: 620px;
   }
 }
