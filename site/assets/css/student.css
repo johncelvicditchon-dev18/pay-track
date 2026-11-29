@@ -125,6 +125,12 @@ body.student-page.is-dashboard .student-main {
   font-size: 0.78rem;
 }
 
+.student-toolbar .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
 #student-groups {
   display: flex;
   flex: 1;
@@ -533,7 +539,8 @@ body.student-page.is-dashboard #student-groups .student-empty {
 
 @media print {
   @page {
-    margin: 13mm;
+    size: A4 landscape;
+    margin: 10mm;
   }
 
   body.student-page,

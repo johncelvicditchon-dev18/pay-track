@@ -118,6 +118,7 @@
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";
     if (semesterFilter) semesterFilter.value = "";
+    updatePrintState();
     if (groupsEl) groupsEl.innerHTML = "";
     showGate();
     setError(
@@ -231,6 +232,17 @@
       .filter(Boolean);
   }
 
+  function updatePrintState() {
+    if (!printButton) return;
+
+    var ready = Boolean(activeCouncil && activeSemester);
+
+    printButton.disabled = !ready;
+    printButton.title = ready
+      ? "Print the selected payment statement"
+      : "Select a council/organization and semester first";
+  }
+
   function populateFilters(records) {
     if (councilFilter) {
       var councils = {};
@@ -293,6 +305,8 @@
       semesterFilter.value = semesters[activeSemester] ? activeSemester : "";
       activeSemester = semesterFilter.value;
     }
+
+    updatePrintState();
   }
 
   function printHeaderHtml(councilLabel, semesterLabel) {
@@ -596,6 +610,7 @@
     activeSemester = "";
     if (councilFilter) councilFilter.value = "";
     if (semesterFilter) semesterFilter.value = "";
+    updatePrintState();
     if (groupsEl) {
       groupsEl.innerHTML =
         '<div class="student-empty"><p><span class="spinner"></span> Loading your payments…</p></div>';
@@ -725,6 +740,7 @@
   if (councilFilter) {
     councilFilter.addEventListener("change", function () {
       activeCouncil = councilFilter.value;
+      updatePrintState();
       render(allRecords);
     });
   }
@@ -732,12 +748,25 @@
   if (semesterFilter) {
     semesterFilter.addEventListener("change", function () {
       activeSemester = semesterFilter.value;
+      updatePrintState();
       render(allRecords);
     });
   }
 
   if (printButton) {
     printButton.addEventListener("click", function () {
+      if (!activeCouncil || !activeSemester) {
+        if (api.toast) {
+          api.toast(
+            "Select filters first",
+            "Choose a council/organization and a semester before printing.",
+            "info"
+          );
+        }
+        (activeCouncil ? semesterFilter : councilFilter).focus();
+        return;
+      }
+
       window.print();
     });
   }
