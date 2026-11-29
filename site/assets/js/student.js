@@ -356,6 +356,16 @@
     });
   }
 
+  function refreshCreatedTerms() {
+    return loadCreatedTerms(allRecords).then(function (terms) {
+      if (!terms.length) return;
+
+      createdTerms = terms;
+      populateFilters(allRecords);
+      render(allRecords);
+    });
+  }
+
   function printHeaderHtml(councilLabel, semesterLabel) {
     var name = identityNameEl ? identityNameEl.textContent : "Student";
     var studentId = identityIdEl ? identityIdEl.textContent : "";
@@ -732,18 +742,14 @@
               '<div class="student-empty"><p>No assessment posted yet.</p><small>Your payment record will appear here once the Finance Office posts it.</small></div>';
           }
           populateFilters(allRecords);
+          refreshCreatedTerms();
           return;
         }
 
         allRecords = payments.slice();
         populateFilters(allRecords);
         render(allRecords);
-
-        loadCreatedTerms(allRecords).then(function (terms) {
-          createdTerms = terms || [];
-          populateFilters(allRecords);
-          render(allRecords);
-        });
+        refreshCreatedTerms();
       })
       .catch(function (error) {
         console.warn("[student] Payment load failed:", error);
