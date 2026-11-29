@@ -1312,7 +1312,7 @@
 
     if (type.locked) {
       return Promise.reject(
-        makeError("That payment type is locked.", "locked-type")
+        makeError("That payment type is hidden.", "locked-type")
       );
     }
 

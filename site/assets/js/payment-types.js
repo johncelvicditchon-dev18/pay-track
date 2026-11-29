@@ -74,12 +74,14 @@
         '<path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />' +
         '<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />' +
         '<path d="M10 11v6M14 11v6" />',
-      lock:
-        '<rect x="4" y="10" width="16" height="10" rx="2" />' +
-        '<path d="M8 10V7a4 4 0 0 1 8 0v3" />',
-      unlock:
-        '<rect x="4" y="10" width="16" height="10" rx="2" />' +
-        '<path d="M8 10V7a4 4 0 0 1 7-2" />'
+      hide:
+        '<path d="m3 3 18 18" />' +
+        '<path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />' +
+        '<path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />' +
+        '<path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />',
+      show:
+        '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />' +
+        '<circle cx="12" cy="12" r="3" />'
     };
 
     return (
@@ -143,29 +145,29 @@
 
     body.innerHTML = types
       .map(function (type) {
-        var locked = Boolean(type.locked);
+        var hidden = Boolean(type.locked);
 
         return (
           "<tr>" +
           '<td class="cell-name">' + esc(type.label || type.name || "Payment") + "</td>" +
           '<td class="num">' + money(type.amount) + "</td>" +
           '<td><span class="pay-status ' +
-          (locked ? "pay-status--due" : "pay-status--paid") +
+          (hidden ? "pay-status--due" : "pay-status--paid") +
           '">' +
-          (locked ? "Locked" : "Unlocked") +
+          (hidden ? "Hidden" : "Visible") +
           "</span></td>" +
           '<td class="cell-actions">' +
           '<span class="row-actions">' +
           '<button class="row-action' +
-          (locked ? "" : " row-action--danger") +
-          '" type="button" data-action="lock" data-id="' +
+          (hidden ? "" : " row-action--danger") +
+          '" type="button" data-action="visibility" data-id="' +
           esc(type.id) +
-          '" data-locked="' +
-          (locked ? "true" : "false") +
+          '" data-hidden="' +
+          (hidden ? "true" : "false") +
           '">' +
-          actionIcon(locked ? "unlock" : "lock") +
+          actionIcon(hidden ? "show" : "hide") +
           "<span>" +
-          (locked ? "Unlock" : "Lock") +
+          (hidden ? "Show" : "Hide") +
           "</span></button>" +
           '<button class="row-action" type="button" data-action="edit" data-id="' +
           esc(type.id) +
@@ -406,17 +408,20 @@
         return;
       }
 
-      if (action === "lock") {
-        var locked = button.getAttribute("data-locked") === "true";
+      if (action === "visibility") {
+        var hidden = button.getAttribute("data-hidden") === "true";
         button.disabled = true;
 
-        window.TCGCFirebase.setPaymentTypeLock(typeId, !locked)
+        window.TCGCFirebase.setPaymentTypeLock(typeId, !hidden)
           .then(function () {
-            setHint(locked ? "Payment type unlocked." : "Payment type locked.", "success");
+            setHint(
+              hidden ? "Payment type is now visible." : "Payment type hidden.",
+              "success"
+            );
             load();
           })
           .catch(function (error) {
-            console.warn("[payment-types] Lock failed:", error);
+            console.warn("[payment-types] Visibility update failed:", error);
             button.disabled = false;
             setHint("Couldn't update the payment type.", "error");
           });

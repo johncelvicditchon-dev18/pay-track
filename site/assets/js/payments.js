@@ -1,6 +1,6 @@
 /* =========================================================
    TCGC PayTrack — payments tab
-   Payment records per imported student + lock/unlock.
+   Payment records per imported student + hide/show types.
    ========================================================= */
 
 (function () {
@@ -36,6 +36,12 @@
   var records = [];
   var types = [];
   var activeRecord = null;
+
+  function visibleTypes() {
+    return types.filter(function (type) {
+      return !type.locked;
+    });
+  }
 
   function money(value) {
     return (
@@ -150,7 +156,7 @@
     });
 
     var filter = filterSelect ? filterSelect.value : "";
-    var columns = types.filter(function (type) {
+    var columns = visibleTypes().filter(function (type) {
       return !filter || typeKey(type.label || type.name) === typeKey(filter);
     });
     var table = tableWrap ? tableWrap.querySelector(".payments-table") : null;
@@ -234,10 +240,11 @@
           })
           .join("");
 
-        var fullyPaid = types.length > 0;
+        var checkTypes = visibleTypes();
+        var fullyPaid = checkTypes.length > 0;
         var outstanding = 0;
 
-        types.forEach(function (type) {
+        checkTypes.forEach(function (type) {
           var matches = charges.filter(function (charge) {
             return chargeMatchesType(charge, type);
           });
@@ -262,7 +269,9 @@
           return Number(charge.paid || 0) > 0;
         });
 
-        var status = fullyPaid
+        var status = !checkTypes.length
+          ? ""
+          : fullyPaid
           ? '<span class="pay-status pay-status--paid">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ' +
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -310,11 +319,19 @@
     var grandAmount = 0;
     var grandPaid = 0;
 
+    var visibleForTotals = visibleTypes();
+
     allStudents.forEach(function (student) {
       var record = byStudent[api.normalizeStudentId(student.studentId)];
       var charges = record && Array.isArray(record.charges) ? record.charges : [];
 
       charges.forEach(function (charge) {
+        var included = visibleForTotals.some(function (type) {
+          return chargeMatchesType(charge, type);
+        });
+
+        if (!included) return;
+
         grandAmount += Number(charge.amount || 0);
         grandPaid += Number(charge.paid || 0);
       });
@@ -385,10 +402,11 @@
   function fillTypeSelect() {
     if (filterSelect) {
       var current = filterSelect.value;
+      var active = visibleTypes();
 
       filterSelect.innerHTML =
         '<option value="">All payment types</option>' +
-        types
+        active
           .map(function (type) {
             var label = type.label || type.name || "Payment";
             return (
@@ -396,13 +414,12 @@
               esc(label) +
               '">' +
               esc(label) +
-              (type.locked ? " \uD83D\uDD12\uFE0E" : "") +
               "</option>"
             );
           })
           .join("");
 
-      var stillThere = types.some(function (type) {
+      var stillThere = active.some(function (type) {
         return (type.label || type.name) === current;
       });
       filterSelect.value = stillThere ? current : "";
@@ -494,15 +511,16 @@
     if (!typeRows) return;
 
     var charges = record && Array.isArray(record.charges) ? record.charges : [];
+    var active = visibleTypes();
 
-    if (!types.length) {
+    if (!active.length) {
       typeRows.innerHTML =
-        '<tr><td colspan="7" class="row-note">No payment types created yet.</td></tr>';
+        '<tr><td colspan="7" class="row-note">No visible payment types. Show one in the Payment Types tab.</td></tr>';
       updatePaymentTotal();
       return;
     }
 
-    typeRows.innerHTML = types
+    typeRows.innerHTML = active
       .map(function (type) {
         var matches = charges.filter(function (charge) {
           return chargeMatchesType(charge, type);
@@ -517,7 +535,7 @@
           return sum + Number(charge.paid || 0);
         }, 0);
         var remaining = Math.max(amount - paid, 0);
-        var disabled = type.locked || remaining <= 0;
+        var disabled = remaining <= 0;
         var typeId = esc(type.id);
 
         return (
@@ -526,12 +544,10 @@
           esc(type.label || type.name || "Payment") +
           (disabled
             ? '<span class="pay-form-badge">' +
-              (type.locked
-                ? '<span class="pay-status pay-status--due">Locked</span>'
-                : '<span class="pay-status pay-status--paid">' +
-                  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ' +
-                  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                  '<path d="M20 6 9 17l-5-5" /></svg>Fully paid</span>') +
+              '<span class="pay-status pay-status--paid">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" ' +
+              'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+              '<path d="M20 6 9 17l-5-5" /></svg>Fully paid</span>' +
               "</span>"
             : "") +
           "</td>" +
@@ -547,9 +563,7 @@
           "</td>" +
           '<td class="num">' +
           (disabled
-            ? '<span class="row-note">' +
-              (type.locked ? "Locked" : "—") +
-              "</span>"
+            ? '<span class="row-note">—</span>'
             : '<input class="pay-input" type="number" min="0" step="0.01" data-type-id="' +
               typeId +
               '" max="' +
@@ -762,7 +776,7 @@
           console.warn("[payments] Record payment failed:", error);
           if (error && error.code === "locked-type") {
             setError(
-              "A selected payment type is locked. Unlock it in Payment Types first."
+              "A selected payment type is hidden. Show it in Payment Types first."
             );
           } else if (error && error.code === "overpaid") {
             setError("That amount is more than the remaining balance.");
