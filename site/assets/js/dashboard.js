@@ -184,6 +184,9 @@
     if (name === "analytics" && typeof window.TCGCRefreshAnalytics === "function") {
       window.TCGCRefreshAnalytics();
     }
+    if (name === "students" && typeof window.TCGCRefreshStudents === "function") {
+      window.TCGCRefreshStudents();
+    }
     if (name === "payments" && typeof window.TCGCRefreshPayments === "function") {
       window.TCGCRefreshPayments();
     }

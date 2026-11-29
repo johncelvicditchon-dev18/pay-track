@@ -41,6 +41,7 @@
   var importButton = document.getElementById("students-import");
   var templateButton = document.getElementById("students-template");
   var searchInput = document.getElementById("students-search");
+  var termSelect = document.getElementById("students-term");
   var tableWrap = document.getElementById("students-table-wrap");
   var tableBody = document.getElementById("students-body");
   var emptyState = document.getElementById("students-empty");
@@ -410,8 +411,36 @@
       .indexOf(query) !== -1;
   }
 
+  /* ---------- term filter ---------- */
+  var termData = null;
+  var activeTerm = "";
+
+  function matchingTermIds() {
+    if (!activeTerm || !termData || !window.TCGCTerms) return null;
+    return window.TCGCTerms.studentIds(termData, activeTerm);
+  }
+
+  function refreshTermData(force) {
+    if (!termSelect || !window.TCGCTerms) return Promise.resolve();
+
+    return window.TCGCTerms.load(force).then(function (data) {
+      termData = data;
+      window.TCGCTerms.fillSelect(termSelect, data);
+      activeTerm = termSelect.value;
+      render();
+    });
+  }
+
   function render() {
     var all = readStore().sort(sortStudents);
+    var termIds = matchingTermIds();
+
+    if (termIds) {
+      all = all.filter(function (student) {
+        return termIds[api.normalizeStudentId(student.studentId)];
+      });
+    }
+
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     var visible = all.filter(function (student) {
       return matchesQuery(student, query);
@@ -488,18 +517,21 @@
       emptyState.hidden = visible.length !== 0;
 
       if (visible.length === 0) {
-        emptyState.innerHTML =
-          all.length === 0
-            ? (COUNCIL
-                ? "<p>No student records yet.</p><small>Use <strong>Import Excel</strong> or download the template to get started. Records are shared with every officer in " +
-                  COUNCIL +
-                  ".</small>"
-                : "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>")
-            : "<p>No students match your search.</p><small>Try a different name, ID, program, year, or classification.</small>";
+        emptyState.innerHTML = activeTerm
+          ? "<p>No students recorded for this semester.</p><small>Choose another semester / academic year or go back to ALL SEMESTERS / AY.</small>"
+          : all.length === 0
+          ? (COUNCIL
+              ? "<p>No student records yet.</p><small>Use <strong>Import Excel</strong> or download the template to get started. Records are shared with every officer in " +
+                COUNCIL +
+                ".</small>"
+              : "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>")
+          : "<p>No students match your search.</p><small>Try a different name, ID, program, year, or classification.</small>";
       }
     }
 
-    if (typeof window.TCGCRefreshAnalytics === "function") {
+    if (typeof window.TCGCRenderAnalytics === "function") {
+      window.TCGCRenderAnalytics();
+    } else if (typeof window.TCGCRefreshAnalytics === "function") {
       window.TCGCRefreshAnalytics();
     }
   }
@@ -865,8 +897,16 @@
     });
   }
 
+  if (termSelect) {
+    termSelect.addEventListener("change", function () {
+      activeTerm = termSelect.value;
+      render();
+    });
+  }
+
   render();
   syncFromFirebase();
+  refreshTermData();
 
   if (!COUNCIL) {
     setStatus(
@@ -881,5 +921,9 @@
     getStudents: readStore,
     render: render,
     sync: syncFromFirebase
+  };
+
+  window.TCGCRefreshStudents = function () {
+    return refreshTermData(true);
   };
 })();

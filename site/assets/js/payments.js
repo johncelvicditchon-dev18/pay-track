@@ -20,6 +20,7 @@
   var tableHead = document.getElementById("payments-head");
   var tableFoot = document.getElementById("payments-foot");
   var filterSelect = document.getElementById("payment-record-filter");
+  var termSelect = document.getElementById("payment-record-term");
   var searchInput = document.getElementById("payment-record-search");
   var typeRows = document.getElementById("payment-type-rows");
   var totalEl = document.getElementById("payment-total");
@@ -75,6 +76,32 @@
 
   function typeKey(value) {
     return String(value == null ? "" : value).trim().toLowerCase();
+  }
+
+  function termOf(source) {
+    var semester = String((source && source.semester) || "").trim();
+    var year = String((source && source.academicYear) || "").trim();
+
+    if (!semester && !year) return "";
+    return (semester || "UNASSIGNED") + (year ? " · " + year : "");
+  }
+
+  function compareTerms(a, b) {
+    var aParts = String(a).split("·");
+    var bParts = String(b).split("·");
+    var aYear = (aParts[1] || "").trim();
+    var bYear = (bParts[1] || "").trim();
+
+    if (aYear !== bYear) return bYear.localeCompare(aYear);
+
+    var order = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
+    var ai = order.indexOf((aParts[0] || "").trim());
+    var bi = order.indexOf((bParts[0] || "").trim());
+
+    if (ai === -1) ai = 99;
+    if (bi === -1) bi = 99;
+
+    return ai - bi;
   }
 
   function chargeMatchesType(charge, type) {
@@ -156,8 +183,11 @@
     });
 
     var filter = filterSelect ? filterSelect.value : "";
+    var term = termSelect ? termSelect.value : "";
     var columns = visibleTypes().filter(function (type) {
-      return !filter || typeKey(type.label || type.name) === typeKey(filter);
+      var termOk = !term || termOf(type) === term;
+      var filterOk = !filter || typeKey(type.label || type.name) === typeKey(filter);
+      return termOk && filterOk;
     });
     var table = tableWrap ? tableWrap.querySelector(".payments-table") : null;
 
@@ -240,7 +270,9 @@
           })
           .join("");
 
-        var checkTypes = visibleTypes();
+        var checkTypes = visibleTypes().filter(function (type) {
+          return !term || termOf(type) === term;
+        });
         var fullyPaid = checkTypes.length > 0;
         var outstanding = 0;
 
@@ -402,7 +434,10 @@
   function fillTypeSelect() {
     if (filterSelect) {
       var current = filterSelect.value;
-      var active = visibleTypes();
+      var term = termSelect ? termSelect.value : "";
+      var active = visibleTypes().filter(function (type) {
+        return !term || termOf(type) === term;
+      });
 
       filterSelect.innerHTML =
         '<option value="">All payment types</option>' +
@@ -426,6 +461,30 @@
     }
   }
 
+  function fillTermSelect() {
+    if (!termSelect) return;
+
+    var current = termSelect.value;
+    var terms = {};
+
+    types.forEach(function (type) {
+      var term = termOf(type);
+      if (term) terms[term] = true;
+    });
+
+    var list = Object.keys(terms).sort(compareTerms);
+
+    termSelect.innerHTML =
+      '<option value="">ALL SEMESTERS / AY</option>' +
+      list
+        .map(function (term) {
+          return '<option value="' + esc(term) + '">' + esc(term) + "</option>";
+        })
+        .join("");
+
+    termSelect.value = terms[current] ? current : "";
+  }
+
   function loadTypes() {
     if (!COUNCIL || !window.TCGCFirebase || !window.TCGCFirebase.listPaymentTypes) {
       return;
@@ -434,6 +493,7 @@
     window.TCGCFirebase.listPaymentTypes(COUNCIL)
       .then(function (rows) {
         types = rows || [];
+        fillTermSelect();
         fillTypeSelect();
         render();
 
@@ -452,6 +512,13 @@
 
   if (filterSelect) {
     filterSelect.addEventListener("change", function () {
+      render();
+    });
+  }
+
+  if (termSelect) {
+    termSelect.addEventListener("change", function () {
+      fillTypeSelect();
       render();
     });
   }
@@ -763,6 +830,7 @@
       chain
         .then(function () {
           closeDialog();
+          if (window.TCGCTerms) window.TCGCTerms.invalidate();
           if (api.toast) {
             api.toast(
               "Payment recorded",

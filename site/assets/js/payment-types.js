@@ -192,6 +192,8 @@
   }
 
   function load() {
+    if (window.TCGCTerms) window.TCGCTerms.invalidate();
+
     if (!COUNCIL) {
       types = [];
       render();

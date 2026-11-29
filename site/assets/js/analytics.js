@@ -13,8 +13,12 @@
   var averageEl = document.getElementById("analytics-average");
   var countEl = document.getElementById("analytics-count");
   var noteEl = document.getElementById("analytics-note");
+  var termSelect = document.getElementById("analytics-term");
 
   if (!chartEl) return;
+
+  var termData = null;
+  var activeTerm = "";
 
   var YEARS = ["1ST YEAR", "2ND YEAR", "3RD YEAR", "4TH YEAR"];
   var W = 760;
@@ -38,6 +42,14 @@
         : [];
     var map = {};
     var other = 0;
+
+    if (activeTerm && termData && window.TCGCTerms) {
+      var termIds = window.TCGCTerms.studentIds(termData, activeTerm);
+
+      students = students.filter(function (student) {
+        return termIds[api.normalizeStudentId(student.studentId)];
+      });
+    }
 
     YEARS.forEach(function (year) {
       map[year] = 0;
@@ -266,14 +278,16 @@
     var council = session && session.council ? session.council : "";
     if (noteEl) {
       noteEl.textContent = council
-        ? council + " MEMBERS"
+        ? council + " MEMBERS" + (activeTerm ? " · " + activeTerm : "")
         : "NO COUNCIL/ORGANIZATION ASSIGNED";
     }
 
     if (!total) {
-      chartEl.innerHTML =
-        '<div class="chart-empty"><p>No enrollment data yet.</p>' +
-        "<small>Import a student list in the Students tab to plot the chart.</small></div>";
+      chartEl.innerHTML = activeTerm
+        ? '<div class="chart-empty"><p>No students recorded for this term.</p>' +
+          "<small>Choose another semester / academic year or go back to ALL SEMESTERS / AY.</small></div>"
+        : '<div class="chart-empty"><p>No enrollment data yet.</p>' +
+          "<small>Import a student list in the Students tab to plot the chart.</small></div>";
       return;
     }
 
@@ -339,6 +353,32 @@
     chartEl.addEventListener("mouseleave", hideTip);
   }
 
-  window.TCGCRefreshAnalytics = render;
-  render();
+  function refreshTermData(force) {
+    if (!termSelect || !window.TCGCTerms) {
+      render();
+      return Promise.resolve();
+    }
+
+    return window.TCGCTerms.load(force).then(function (data) {
+      termData = data;
+      window.TCGCTerms.fillSelect(termSelect, data);
+      activeTerm = termSelect.value;
+      render();
+    });
+  }
+
+  if (termSelect) {
+    termSelect.addEventListener("change", function () {
+      activeTerm = termSelect.value;
+      render();
+    });
+  }
+
+  window.TCGCRefreshAnalytics = function () {
+    return refreshTermData(true);
+  };
+
+  window.TCGCRenderAnalytics = render;
+
+  refreshTermData();
 })();

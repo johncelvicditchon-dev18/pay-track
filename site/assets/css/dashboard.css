@@ -2164,3 +2164,44 @@ html:has(.dashboard-page) {
     min-width: 760px;
   }
 }
+
+/* semester / academic year term filter */
+.term-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.term-filter label {
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.term-filter select {
+  min-width: 230px;
+  max-width: 100%;
+  padding: 0.58rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fffdfa;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.term-filter select:focus {
+  outline: none;
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(21, 125, 84, 0.1);
+}
+
+.term-filter--bar {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}

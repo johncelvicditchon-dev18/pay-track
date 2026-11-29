@@ -131,6 +131,13 @@
         <main class="dash-content">
           <!-- ============ ANALYTICS TAB ============ -->
           <section class="dash-view" id="analytics" data-view-panel="analytics" hidden>
+            <div class="term-filter term-filter--bar">
+              <label for="analytics-term">Semester / Academic Year</label>
+              <select id="analytics-term">
+                <option value="">ALL SEMESTERS / AY</option>
+              </select>
+            </div>
+
             <article class="chart-card">
               <header class="chart-card__head">
                 <div>
@@ -169,6 +176,13 @@
                   </svg>
                   Download template
                 </button>
+              </div>
+
+              <div class="term-filter">
+                <label for="students-term">Semester / Academic Year</label>
+                <select id="students-term">
+                  <option value="">ALL SEMESTERS / AY</option>
+                </select>
               </div>
 
               <label class="records-search">
@@ -234,6 +248,13 @@
                 <label for="payment-record-filter">Filter by Payment Type</label>
                 <select id="payment-record-filter">
                   <option value="">All payment types</option>
+                </select>
+              </div>
+
+              <div class="pay-filter__type">
+                <label for="payment-record-term">Semester / Academic Year</label>
+                <select id="payment-record-term">
+                  <option value="">ALL SEMESTERS / AY</option>
                 </select>
               </div>
             </div>
@@ -563,6 +584,7 @@
     <script src="../assets/vendor/xlsx.full.min.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/firebase-client.js"></script>
+    <script src="../assets/js/term-filter.js"></script>
     <script src="../assets/js/accounts.js"></script>
     <script src="../assets/js/students.js"></script>
     <script src="../assets/js/analytics.js"></script>
