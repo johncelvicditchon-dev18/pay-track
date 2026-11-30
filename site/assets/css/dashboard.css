@@ -1545,33 +1545,6 @@ html:has(.dashboard-page) {
   height: 15px;
 }
 
-.profile-remove {
-  border: 1px solid rgba(165, 55, 43, 0.24);
-  background: #fff;
-  color: #a5372b;
-  letter-spacing: 0.01em;
-}
-
-.profile-remove:hover {
-  border-color: rgba(165, 55, 43, 0.55);
-  background: #fdf2f0;
-  color: #8f2f24;
-}
-
-.profile-remove:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(165, 55, 43, 0.14);
-}
-
-.profile-remove svg {
-  width: 15px;
-  height: 15px;
-}
-
-.profile-remove[hidden] {
-  display: none;
-}
-
 .profile-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
