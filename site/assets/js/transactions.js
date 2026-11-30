@@ -25,6 +25,7 @@
     session && session.council ? api.normalizeCouncil(session.council) : "";
 
   var records = [];
+  var termData = null;
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -315,12 +316,19 @@
   function fillTypeSelect() {
     if (!typeSelect) return;
 
-    var current = typeSelect.value;
     var selectedTerm = termSelect ? termSelect.value : "";
+
+    if (!selectedTerm) {
+      typeSelect.innerHTML = '<option value="">All payment types</option>';
+      typeSelect.value = "";
+      return;
+    }
+
+    var current = typeSelect.value;
     var names = {};
 
     rowsFromRecords().forEach(function (row) {
-      if (selectedTerm && !termMatches(row.termKey, selectedTerm)) return;
+      if (!termMatches(row.termKey, selectedTerm)) return;
       if (row.paymentType && row.paymentType !== "Payment") {
         names[row.paymentType] = true;
       }
@@ -347,8 +355,27 @@
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     var selectedType = typeSelect ? typeSelect.value : "";
     var selectedTerm = termSelect ? termSelect.value : "";
+
+    if (!selectedTerm) {
+      body.innerHTML = "";
+      if (tableWrap) tableWrap.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.innerHTML =
+          "<p>Select a Semester / Academic Year / Term to display transactions.</p>";
+      }
+      setStatus("");
+      return;
+    }
+
+    var hidden =
+      window.TCGCTerms && termData
+        ? window.TCGCTerms.hiddenTerms(termData)
+        : {};
+
     var rows = rowsFromRecords().filter(function (row) {
-      if (selectedTerm && !termMatches(row.termKey, selectedTerm)) return false;
+      if (hidden[row.termKey]) return false;
+      if (!termMatches(row.termKey, selectedTerm)) return false;
       if (selectedType && row.paymentType !== selectedType) return false;
       if (query && row.searchText.indexOf(query) === -1) return false;
       return true;
@@ -448,6 +475,7 @@
 
     return window.TCGCTerms.load(force)
       .then(function (data) {
+        termData = data || null;
         records = (data && data.records) || [];
         window.TCGCTerms.fillSelect(termSelect, data);
         fillTypeSelect();
@@ -455,6 +483,7 @@
       })
       .catch(function (error) {
         console.warn("[transactions] Could not load transactions:", error);
+        termData = null;
         records = [];
         render();
         setStatus("Couldn't load transactions. Check your connection and rules.");
