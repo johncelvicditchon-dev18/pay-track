@@ -17,9 +17,7 @@ Firestore — Firebase Auth keeps its own hash.
 
 Login checks Firebase first; legacy browser-only accounts (created before this
 change) still work as a fallback. After login, the session keeps the Firebase ID
-token so the dashboard can read the council-scoped Firestore data, and the
-**Accounts** tab lists Firebase profiles (marked “Synced”, read-only) alongside
-local accounts.
+token so the dashboard can read the council-scoped Firestore data.
 
 Enable **Email/Password** under Authentication → Sign-in method, add the site's
 domain under Authentication → Settings → Authorized domains, and deploy

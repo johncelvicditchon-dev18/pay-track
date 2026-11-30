@@ -210,7 +210,6 @@
           }
 
           var destinations = {
-            accounts: "dashboard.html#accounts",
             students: "dashboard.html#students"
           };
           return destinations[nextView] || "dashboard.html";

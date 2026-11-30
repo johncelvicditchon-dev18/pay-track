@@ -26,8 +26,8 @@ npm run build
 
 ## Features
 
-- **Officer portal** (`/pages/dashboard.html`): Analytics, Accounts, Students,
-  and Payment Record tabs.
+- **Officer portal** (`/pages/dashboard.html`): Analytics, Students, Payment
+  Record, Payment Types, and Semester / Academic Year / Term tabs.
   - Students are imported from Excel/CSV and scoped to the officer's council.
   - Payment types are created with a name and amount.
   - Record Payment on a student selects a payment type + amount, records the

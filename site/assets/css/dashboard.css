@@ -1627,6 +1627,48 @@ html:has(.dashboard-page) {
   box-shadow: 0 0 0 3px rgba(38, 154, 105, 0.14);
 }
 
+.profile-password-wrap {
+  position: relative;
+}
+
+.profile-fields .profile-password-wrap input {
+  padding-right: 44px;
+}
+
+.profile-pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.profile-pw-toggle:hover {
+  background: var(--green-50);
+  color: var(--green-700);
+}
+
+.profile-pw-toggle:focus-visible {
+  outline: none;
+  background: var(--green-50);
+  color: var(--green-700);
+  box-shadow: 0 0 0 3px rgba(38, 154, 105, 0.16);
+}
+
+.profile-pw-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
 .profile-form .edit-form__actions {
   margin-top: 14px;
 }

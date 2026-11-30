@@ -6,7 +6,7 @@
     <title>tcgc paytrack dashboard</title>
     <meta
       name="description"
-      content="Your TCGC PayTrack dashboard — account details, registered accounts, and quick access to your payment records."
+      content="Your TCGC PayTrack dashboard — analytics, students, payment records, and account details."
     />
     <link rel="icon" type="image/png" href="../assets/logo-toggle.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -50,14 +50,6 @@
               <path d="m7 15 4-5 3 3 4-6" />
             </svg>
             Analytics
-          </a>
-          <a class="side-link" href="#accounts" data-view="accounts">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="8" r="3.2" />
-              <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
-              <path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 13.4a5 5 0 0 1 3 4.6" />
-            </svg>
-            Accounts
           </a>
           <a class="side-link" href="#students" data-view="students">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -356,31 +348,6 @@
             </div>
           </section>
 
-          <!-- ============ ACCOUNTS TAB ============ -->
-          <section class="dash-view" id="accounts" data-view-panel="accounts" hidden>
-            <div class="accounts-table-wrap">
-              <div class="accounts-table-scroll">
-                <table class="accounts-table registry-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Full Name</th>
-                      <th scope="col">Student ID</th>
-                      <th scope="col">Position</th>
-                      <th scope="col">Year Level</th>
-                      <th scope="col">Council / Organization</th>
-                      <th scope="col">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="accounts-body"></tbody>
-                </table>
-              </div>
-
-              <div class="accounts-empty" id="accounts-empty" hidden>
-                <p>No accounts created yet.</p>
-                <a href="signup.html">Create an account</a>
-              </div>
-            </div>
-          </section>
         </main>
 
         <footer class="dash-foot">
@@ -435,56 +402,6 @@
 
         <footer class="edit-form__actions">
           <button class="btn btn--outline btn--sm" type="button" id="student-form-cancel">Cancel</button>
-          <button class="btn btn--primary btn--sm" type="submit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            Save changes
-          </button>
-        </footer>
-      </form>
-    </dialog>
-
-    <dialog class="edit-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
-      <form class="edit-form" id="account-form" novalidate>
-        <header class="edit-form__head">
-          <h2 id="account-dialog-title">Edit account</h2>
-          <button class="edit-form__close" type="button" id="account-dialog-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-
-        <div class="edit-grid">
-          <div class="field">
-            <label for="edit-account-name">Full name</label>
-            <input type="text" id="edit-account-name" name="name" class="is-uppercase" autocomplete="off" required />
-          </div>
-          <div class="field">
-            <label for="edit-account-student-id">Student ID</label>
-            <input type="text" id="edit-account-student-id" name="studentId" autocomplete="off" spellcheck="false" required />
-          </div>
-          <div class="field">
-            <label for="edit-account-position">Position</label>
-            <input type="text" id="edit-account-position" name="position" class="is-uppercase" autocomplete="off" required />
-          </div>
-          <div class="field">
-            <label for="edit-account-year">Year level</label>
-            <input type="text" id="edit-account-year" name="yearLevel" autocomplete="off" required />
-          </div>
-          <div class="field">
-            <label for="edit-account-council">Council / Organization</label>
-            <select id="edit-account-council" name="council" required>
-              <option value="" disabled>Select council or organization</option>
-            </select>
-          </div>
-        </div>
-
-        <p class="edit-form__error" id="account-form-error" role="alert" hidden></p>
-
-        <footer class="edit-form__actions">
-          <button class="btn btn--outline btn--sm" type="button" id="account-form-cancel">Cancel</button>
           <button class="btn btn--primary btn--sm" type="submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
@@ -778,30 +695,90 @@
           <div class="profile-fields">
             <div class="field field--wide">
               <label for="profile-current-password">Current password</label>
-              <input
-                type="password"
-                id="profile-current-password"
-                autocomplete="current-password"
-                required
-              />
+              <div class="profile-password-wrap">
+                <input
+                  type="password"
+                  id="profile-current-password"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  class="profile-pw-toggle"
+                  type="button"
+                  data-toggle-password="profile-current-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="m3 3 18 18" />
+                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
+                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
+                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="field">
               <label for="profile-new-password">New password</label>
-              <input
-                type="password"
-                id="profile-new-password"
-                autocomplete="new-password"
-                required
-              />
+              <div class="profile-password-wrap">
+                <input
+                  type="password"
+                  id="profile-new-password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  class="profile-pw-toggle"
+                  type="button"
+                  data-toggle-password="profile-new-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="m3 3 18 18" />
+                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
+                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
+                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
+                  </svg>
+                </button>
+              </div>
             </div>
             <div class="field">
               <label for="profile-confirm-password">Confirm new password</label>
-              <input
-                type="password"
-                id="profile-confirm-password"
-                autocomplete="new-password"
-                required
-              />
+              <div class="profile-password-wrap">
+                <input
+                  type="password"
+                  id="profile-confirm-password"
+                  autocomplete="new-password"
+                  required
+                />
+                <button
+                  class="profile-pw-toggle"
+                  type="button"
+                  data-toggle-password="profile-confirm-password"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="m3 3 18 18" />
+                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
+                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
+                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -824,7 +801,6 @@
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/firebase-client.js"></script>
     <script src="../assets/js/term-filter.js"></script>
-    <script src="../assets/js/accounts.js"></script>
     <script src="../assets/js/students.js"></script>
     <script src="../assets/js/analytics.js"></script>
     <script src="../assets/js/payments.js"></script>

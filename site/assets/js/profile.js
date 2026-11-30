@@ -144,8 +144,58 @@
     else statusEl.removeAttribute("data-state");
   }
 
+  function resetPasswordVisibility() {
+    Array.prototype.forEach.call(
+      dialog.querySelectorAll("[data-toggle-password]"),
+      function (button) {
+        var input = document.getElementById(
+          button.getAttribute("data-toggle-password")
+        );
+
+        if (input) input.type = "password";
+        button.setAttribute("aria-label", "Show password");
+        button.setAttribute("aria-pressed", "false");
+
+        var eye = button.querySelector(".icon-eye");
+        var eyeOff = button.querySelector(".icon-eye-off");
+        if (eye) eye.hidden = false;
+        if (eyeOff) eyeOff.hidden = true;
+      }
+    );
+  }
+
+  function attachPasswordToggles() {
+    Array.prototype.forEach.call(
+      dialog.querySelectorAll("[data-toggle-password]"),
+      function (button) {
+        button.addEventListener("click", function () {
+          var input = document.getElementById(
+            button.getAttribute("data-toggle-password")
+          );
+          if (!input) return;
+
+          var reveal = input.type === "password";
+          input.type = reveal ? "text" : "password";
+          button.setAttribute(
+            "aria-label",
+            reveal ? "Hide password" : "Show password"
+          );
+          button.setAttribute("aria-pressed", String(reveal));
+
+          var eye = button.querySelector(".icon-eye");
+          var eyeOff = button.querySelector(".icon-eye-off");
+          if (eye) eye.hidden = reveal;
+          if (eyeOff) eyeOff.hidden = !reveal;
+
+          input.focus({ preventScroll: true });
+        });
+      }
+    );
+  }
+
   function clearPasswordForm() {
     if (form) form.reset();
+    resetPasswordVisibility();
     setError("");
     setStatus("");
   }
@@ -523,6 +573,8 @@
         });
     });
   }
+
+  attachPasswordToggles();
 
   /* Keep the header avatar and dialog fresh when returning to the tab. */
   window.addEventListener("focus", render);

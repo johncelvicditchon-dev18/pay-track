@@ -17,9 +17,7 @@
 
   // Every dashboard belongs to a signed-in user.
   if (!session) {
-    var hashView = String(window.location.hash || "").replace(/^#/, "");
-    var nextView = hashView === "accounts" ? "accounts" : "students";
-    window.location.replace("login.html?next=" + nextView);
+    window.location.replace("login.html?next=students");
     return;
   }
 
@@ -154,7 +152,6 @@
   /* ---------- tabs ---------- */
   var VIEW_TITLES = {
     analytics: "Analytics",
-    accounts: "Accounts",
     students: "Students",
     payments: "Payment Record",
     "payment-types": "Payment Types",
@@ -270,25 +267,6 @@
   if (instituteEl) {
     var councilCode = String(session.council || "").trim().toUpperCase();
     instituteEl.textContent = councilCode || "OFFICER PORTAL";
-  }
-
-  /* ---------- highlight your own row in the accounts table ---------- */
-  var accountsBody = document.getElementById("accounts-body");
-  if (accountsBody) {
-    var ownId = api.normalizeStudentId(session.studentId);
-
-    Array.prototype.forEach.call(
-      accountsBody.querySelectorAll("tr"),
-      function (row) {
-        var idCell = row.children[1];
-        if (!idCell) return;
-
-        if (ownId && api.normalizeStudentId(idCell.textContent) === ownId) {
-          row.classList.add("is-you");
-          row.title = "This is your account";
-        }
-      }
-    );
   }
 
   /* ---------- logout ---------- */
