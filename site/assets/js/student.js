@@ -153,18 +153,31 @@
 
   var TERM_ORDER = ["MIDTERM", "FINAL"];
 
+  function normalizeSemester(value) {
+    return String(value == null ? "" : value)
+      .trim()
+      .replace(/\s+/g, " ")
+      .toUpperCase();
+  }
+
+  function normalizeYear(value) {
+    return String(value == null ? "" : value)
+      .trim()
+      .replace(/\s*-\s*/g, "-");
+  }
+
   function groupCharges(charges) {
     var groups = {};
 
     charges.forEach(function (charge) {
-      var semester = String(charge.semester || "").trim();
-      var year = String(charge.academicYear || "").trim();
+      var semester = normalizeSemester(charge.semester);
+      var year = normalizeYear(charge.academicYear);
       var term = String(charge.term || "").trim().toUpperCase();
       var key = (semester || "UNASSIGNED") + "||" + year + "||" + term;
 
       if (!groups[key]) {
         groups[key] = {
-          semester: semester || "Unassigned semester",
+          semester: semester || "UNASSIGNED",
           year: year,
           term: term,
           charges: []
@@ -236,14 +249,14 @@
   }
 
   function semesterKey(charge) {
-    var semester = String(charge.semester || "").trim();
-    var year = String(charge.academicYear || "").trim();
+    var semester = normalizeSemester(charge.semester);
+    var year = normalizeYear(charge.academicYear);
     var term = String(charge.term || "").trim().toUpperCase();
 
     if (!semester && !year && !term) return "";
 
     return (
-      (semester || "Unassigned") +
+      (semester || "UNASSIGNED") +
       (year ? " · " + year : "") +
       (term ? " · " + term : "")
     );
