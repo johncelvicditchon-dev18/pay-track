@@ -20,11 +20,11 @@ change) still work as a fallback. After login, the session keeps the Firebase ID
 token so the dashboard can read the council-scoped Firestore data.
 
 When an account is created, the browser also derives a **PBKDF2-SHA256** digest
-of the password with a random per-user salt and stores it on the `users/{uid}`
-document as `passwordHash`, `passwordSalt`, `passwordHashAlgorithm`, and
-`passwordHashIterations`. This is reference metadata only — Firebase
-Authentication still owns the real credential and all sign-in checks. The
-`users` read rule is restricted to the document owner so the digest stays
+of the password with a random per-user salt. Firestore stores only the single
+`passwordHash` field on the `users/{uid}` document, formatted as
+`pbkdf2_sha256$<iterations>$<salt>$<digest>`. This is reference metadata only —
+Firebase Authentication still owns the real credential and all sign-in checks.
+The `users` read rule is restricted to the document owner so the digest stays
 private.
 
 Enable **Email/Password** under Authentication → Sign-in method, add the site's

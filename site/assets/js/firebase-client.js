@@ -801,7 +801,10 @@
   /*
    * Firebase Auth keeps its own password hash. This extra PBKDF2 hash is for
    * the Firestore profile so the record includes a salted password digest
-   * instead of the plain password. It is never used to sign in.
+   * instead of the plain password. Firestore stores only the single
+   * `passwordHash` field, formatted as:
+   *   pbkdf2_sha256$<iterations>$<salt>$<digest>
+   * It is never used to sign in.
    */
   function hashPassword(password) {
     var cryptoApi = window.crypto || window.msCrypto;
@@ -837,12 +840,16 @@
         );
       })
       .then(function (bits) {
-        return {
-          algorithm: "PBKDF2-SHA256",
-          iterations: iterations,
-          salt: bytesToHex(salt),
-          hash: bytesToHex(new Uint8Array(bits))
-        };
+        // Store one self-describing value so Firestore only needs the hash
+        // field: algorithm$iterations$salt$digest.
+        return (
+          "pbkdf2_sha256$" +
+          iterations +
+          "$" +
+          bytesToHex(salt) +
+          "$" +
+          bytesToHex(new Uint8Array(bits))
+        );
       })
       .catch(function (error) {
         console.warn("[firebase] Could not hash the password:", error);
@@ -900,12 +907,7 @@
         var fields = userFields(profile);
 
         if (hash) {
-          fields.passwordHash = { stringValue: hash.hash };
-          fields.passwordSalt = { stringValue: hash.salt };
-          fields.passwordHashAlgorithm = { stringValue: hash.algorithm };
-          fields.passwordHashIterations = {
-            integerValue: String(hash.iterations)
-          };
+          fields.passwordHash = { stringValue: hash };
         }
 
         return window
