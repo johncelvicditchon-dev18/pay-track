@@ -126,13 +126,25 @@
             <strong id="topbar-title">Analytics</strong>
           </div>
 
-          <div class="top-bar__user">
-            <span class="top-avatar" data-session-initials aria-hidden="true">S</span>
-            <div class="top-user__copy">
+          <button
+            class="top-bar__user"
+            type="button"
+            id="officer-profile-trigger"
+            aria-haspopup="dialog"
+            aria-controls="officer-profile-dialog"
+            aria-label="Open your account information"
+          >
+            <span
+              class="top-avatar"
+              data-session-avatar
+              data-session-initials
+              aria-hidden="true"
+            >S</span>
+            <span class="top-user__copy">
               <strong data-session="name">Student</strong>
               <span data-session="position">Position</span>
-            </div>
-          </div>
+            </span>
+          </button>
         </header>
 
         <main class="dash-content">
@@ -693,6 +705,121 @@
       </form>
     </dialog>
 
+    <dialog
+      class="edit-dialog profile-dialog"
+      id="officer-profile-dialog"
+      aria-labelledby="officer-profile-title"
+    >
+      <div class="profile-sheet">
+        <header class="edit-form__head">
+          <h2 id="officer-profile-title">Account information</h2>
+          <button
+            class="edit-form__close"
+            type="button"
+            id="officer-profile-close"
+            aria-label="Close account information"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="profile-hero">
+          <span class="profile-avatar" id="profile-avatar" aria-hidden="true">S</span>
+          <div class="profile-hero__copy">
+            <strong id="profile-name">Officer name</strong>
+            <span id="profile-position">Position</span>
+            <span class="profile-hero__council" id="profile-council">Council / Organization</span>
+          </div>
+          <div class="profile-photo-actions">
+            <button class="btn btn--outline btn--sm profile-upload" type="button" id="profile-photo-upload">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <path d="M12 3v12" />
+                <path d="m7 8 5-5 5 5" />
+              </svg>
+              Upload photo
+            </button>
+            <input type="file" id="profile-photo-input" accept="image/*" hidden />
+            <button class="text-button text-button--danger" type="button" id="profile-photo-remove" hidden>
+              Remove photo
+            </button>
+          </div>
+        </div>
+
+        <dl class="profile-facts">
+          <div>
+            <dt>Student ID</dt>
+            <dd id="profile-student-id">—</dd>
+          </div>
+          <div>
+            <dt>Year level</dt>
+            <dd id="profile-year-level">—</dd>
+          </div>
+          <div>
+            <dt>Council / Organization</dt>
+            <dd id="profile-council-value">—</dd>
+          </div>
+          <div>
+            <dt>Position</dt>
+            <dd id="profile-position-value">—</dd>
+          </div>
+        </dl>
+
+        <form class="profile-form" id="officer-password-form" novalidate>
+          <h3>Change password</h3>
+          <p class="profile-hint">
+            Use at least 8 characters with both letters and numbers.
+          </p>
+
+          <input type="text" id="profile-username" autocomplete="username" hidden />
+
+          <div class="profile-fields">
+            <div class="field field--wide">
+              <label for="profile-current-password">Current password</label>
+              <input
+                type="password"
+                id="profile-current-password"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="profile-new-password">New password</label>
+              <input
+                type="password"
+                id="profile-new-password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="profile-confirm-password">Confirm new password</label>
+              <input
+                type="password"
+                id="profile-confirm-password"
+                autocomplete="new-password"
+                required
+              />
+            </div>
+          </div>
+
+          <p class="edit-form__error" id="profile-password-error" role="alert" hidden></p>
+          <p class="profile-hint profile-status" id="profile-password-status" role="status"></p>
+
+          <footer class="edit-form__actions">
+            <button class="btn btn--outline btn--sm" type="button" id="officer-profile-cancel">
+              Close
+            </button>
+            <button class="btn btn--primary btn--sm" type="submit" id="profile-password-submit">
+              Update password
+            </button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+
     <script src="../assets/vendor/xlsx.full.min.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/firebase-client.js"></script>
@@ -704,5 +831,6 @@
     <script src="../assets/js/payment-types.js"></script>
     <script src="../assets/js/semesters.js"></script>
     <script src="../assets/js/dashboard.js"></script>
+    <script src="../assets/js/profile.js"></script>
   </body>
 </html>

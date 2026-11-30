@@ -232,6 +232,7 @@
               position: account.position || "",
               yearLevel: account.yearLevel || "",
               council: account.council || "",
+              photoURL: account.photoURL || "",
               uid: uid || "",
               idToken: idToken || "",
               refreshToken: refreshToken || "",
@@ -301,7 +302,8 @@
                   position: profile.position || (local && local.position) || "",
                   yearLevel:
                     profile.yearLevel || (local && local.yearLevel) || "",
-                  council: profile.council || (local && local.council) || ""
+                  council: profile.council || (local && local.council) || "",
+                  photoURL: profile.photoURL || (local && local.photoURL) || ""
                 },
                 result.idToken,
                 result.refreshToken,

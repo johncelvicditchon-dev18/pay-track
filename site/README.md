@@ -25,6 +25,21 @@ Enable **Email/Password** under Authentication → Sign-in method, add the site'
 domain under Authentication → Settings → Authorized domains, and deploy
 `firestore.rules` so the `users` profile write and council-scoped reads work.
 
+## Officer account card
+
+Clicking the officer name/position card in the dashboard's upper-right opens an
+account dialog. It shows the officer's details and provides:
+
+- **Profile photo** — upload, replace, or remove an image. The browser crops and
+  resizes it to a small square data URL, stores it on the `users/{uid}` document,
+  and mirrors it in the local session so the header avatar updates instantly.
+- **Change password** — verifies the current password through Firebase
+  Authentication, then updates it through the Auth REST API. Accounts created
+  before Firebase still fall back to their browser-local password.
+
+The dialog is a native `<dialog>` and adapts to small screens (full-screen sheet
+below 420px, stacked fields below 640px).
+
 ## Student records (dashboard)
 
 The dashboard's **Students** tab imports class lists from Excel (`.xlsx`, `.xls`)

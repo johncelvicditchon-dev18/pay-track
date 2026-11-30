@@ -607,6 +607,7 @@
       position: { stringValue: profile.position || "" },
       yearLevel: { stringValue: profile.yearLevel || "" },
       council: { stringValue: profile.council || "" },
+      photoURL: { stringValue: profile.photoURL || "" },
       createdAt: {
         timestampValue: profile.createdAt || new Date().toISOString()
       }
@@ -621,7 +622,8 @@
       studentId: fieldValue(fields, "studentId"),
       position: fieldValue(fields, "position"),
       yearLevel: fieldValue(fields, "yearLevel"),
-      council: fieldValue(fields, "council")
+      council: fieldValue(fields, "council"),
+      photoURL: fieldValue(fields, "photoURL")
     };
   }
 
@@ -682,6 +684,7 @@
             position: session.position || "",
             yearLevel: session.yearLevel || "",
             council: council,
+            photoURL: session.photoURL || "",
             createdAt: new Date().toISOString()
           });
         }
@@ -705,6 +708,86 @@
         console.warn("[firebase] Could not verify the officer profile:", error);
         return null;
       });
+  };
+
+  client.getProfile = function () {
+    var session = storedSession();
+    var uid = String(
+      (session && session.uid) ||
+        tokenUid(session && session.idToken) ||
+        ""
+    );
+
+    if (!uid) return Promise.resolve(null);
+
+    return authorizedFetch(userDocUrl(uid), {})
+      .then(function (response) {
+        if (!response.ok) return null;
+        return response.json().then(profileFromDocument);
+      })
+      .catch(function (error) {
+        console.warn("[firebase] Could not load the officer profile:", error);
+        return null;
+      });
+  };
+
+  /*
+   * Save the officer's profile photo as a compact data URL on their
+   * users/{uid} document. Firestore has no Storage bucket in this project,
+   * and the image is resized in the browser before it gets here.
+   */
+  client.saveProfilePhoto = function (photoURL) {
+    var session = storedSession();
+    var uid = String(
+      (session && session.uid) ||
+        tokenUid(session && session.idToken) ||
+        ""
+    );
+
+    if (!uid) return Promise.reject(makeError("Session expired.", "auth"));
+
+    return patchProfile(uid, {
+      photoURL: String(photoURL || "")
+    }).then(function () {
+      return true;
+    });
+  };
+
+  /*
+   * Change the signed-in account's password. The caller verifies the current
+   * password first (signInAccount) and passes the refreshed token through the
+   * session, so this only needs the new password.
+   */
+  client.changePassword = function (newPassword) {
+    var session = storedSession();
+    var idToken = String(
+      (session && session.idToken) || token || ""
+    );
+
+    if (!idToken) return Promise.reject(makeError("Session expired.", "auth"));
+
+    return authRequest("update", {
+      idToken: idToken,
+      password: newPassword,
+      returnSecureToken: true
+    }).then(function (data) {
+      if (data && data.idToken) {
+        token = data.idToken;
+        tokenPromise = Promise.resolve(token);
+      }
+
+      if (window.TCGC && window.TCGC.updateSession) {
+        window.TCGC.updateSession({
+          idToken: (data && data.idToken) || idToken,
+          refreshToken:
+            (data && data.refreshToken) ||
+            (session && session.refreshToken) ||
+            ""
+        });
+      }
+
+      return true;
+    });
   };
 
   client.createAccount = function (account) {
