@@ -128,7 +128,9 @@
           return {
             label: esc(payment.label || "Payment"),
             date: esc(payment.date || "—"),
-            ref: esc(payment.ref || "—"),
+            ref: payment.ref
+              ? esc("#" + String(payment.ref).replace(/^#+/, ""))
+              : "—",
             method: esc(payment.method || "—"),
             amount: Number(payment.amount || 0)
           };

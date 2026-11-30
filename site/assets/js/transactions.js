@@ -84,6 +84,11 @@
     return String(value == null ? "" : value).trim().toUpperCase();
   }
 
+  function orLabel(value) {
+    var text = String(value == null ? "" : value).trim().replace(/^#+/, "");
+    return text ? "#" + text : "—";
+  }
+
   function formatStudentName(student) {
     if (!student) return "";
 
@@ -271,6 +276,7 @@
           status.label,
           assistedBy,
           ref,
+          ref ? "#" + ref : "",
           dateTime
         ]
           .join(" ")
@@ -356,7 +362,7 @@
           money(row.paid) +
           "</td>" +
           '<td data-label="OR Number">' +
-          esc(row.ref || "—") +
+          esc(orLabel(row.ref)) +
           "</td>" +
           '<td data-label="Status"><span class="pay-status ' +
           statusClass +

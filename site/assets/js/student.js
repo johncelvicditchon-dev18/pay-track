@@ -591,7 +591,9 @@
             ? "Partial"
             : "Full",
           date: esc(paymentStamp(payment) || "—"),
-          ref: payment.ref ? esc(payment.ref) : "—",
+          ref: payment.ref
+            ? esc("#" + String(payment.ref).replace(/^#+/, ""))
+            : "—",
           amount: payment.amount > 0 ? money(payment.amount) : "—",
           by: assisted
         })
