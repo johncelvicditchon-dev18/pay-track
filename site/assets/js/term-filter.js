@@ -71,20 +71,28 @@
   }
 
   /*
-   * Students are enrolled for a whole semester / academic year, so a student
-   * stays visible under every term of that semester. Term-specific entries are
-   * still honoured, and older bare semester keys keep matching as well.
+   * Each term keeps its own imported roster. A student matches the exact term
+   * stored in their terms list. Older students that only have a bare semester
+   * key keep matching any term of that semester until they are re-imported.
    */
   function studentMatchesTerm(terms, term) {
     if (!term) return true;
 
     var list = Array.isArray(terms) ? terms : [];
     var selected = textOf(term);
-    var semester = semesterOf(selected);
 
-    return list.some(function (entry) {
+    if (list.indexOf(selected) !== -1) return true;
+
+    var hasTermSpecific = list.some(function (entry) {
       var value = textOf(entry);
-      return value === selected || semesterOf(value) === semester;
+      return value && semesterOf(value) !== value;
+    });
+
+    if (hasTermSpecific) return false;
+
+    var semester = semesterOf(selected);
+    return list.some(function (entry) {
+      return textOf(entry) === semester;
     });
   }
 
@@ -103,11 +111,18 @@
     if (bi === -1) bi = 99;
     if (ai !== bi) return ai - bi;
 
-    var aTerm = aParts.length >= 3 ? TERM_ORDER.indexOf(textOf(aParts[2]).toUpperCase()) : -1;
-    var bTerm = bParts.length >= 3 ? TERM_ORDER.indexOf(textOf(bParts[2]).toUpperCase()) : -1;
+    // Term-specific entries (MIDTERM, FINAL) come before bare semester keys.
+    var aTerm =
+      aParts.length >= 3
+        ? TERM_ORDER.indexOf(textOf(aParts[2]).toUpperCase())
+        : 99;
+    var bTerm =
+      bParts.length >= 3
+        ? TERM_ORDER.indexOf(textOf(bParts[2]).toUpperCase())
+        : 99;
 
-    if (aTerm === -1) aTerm = -1;
-    if (bTerm === -1) bTerm = -1;
+    if (aTerm === -1) aTerm = 99;
+    if (bTerm === -1) bTerm = 99;
 
     return aTerm - bTerm;
   }

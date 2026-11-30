@@ -61,6 +61,8 @@ with a per-council `localStorage` cache under
 `tcgc_paytrack_students:<council>`. Re-importing a Student ID updates that row.
 Columns: Student ID, Last Name, First Name, Middle Initial, Program, Year,
 Classification. A starter CSV is available from the **Download template** button.
+Students are linked to the term selected in the filter when they are imported,
+so the MIDTERM and FINAL rosters stay separate.
 
 The dashboard requires a signed-in account and uses that account's Firebase
 token for its Firestore reads and writes, so records stay scoped to the
