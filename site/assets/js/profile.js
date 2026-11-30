@@ -114,14 +114,40 @@
         if (!session) return;
 
         var updates = {};
-        ["name", "position", "yearLevel", "council", "studentId", "photoURL"].forEach(
-          function (key) {
-            if (key === "photoURL" && photoDirty) return;
+        var repairs = {};
 
-            var value = profile[key];
-            if (value && value !== session[key]) updates[key] = value;
+        ["name", "studentId", "position", "yearLevel", "council"].forEach(
+          function (key) {
+            var profileValue = profile[key];
+            var sessionValue = session[key];
+
+            if (!profileValue && sessionValue) {
+              repairs[key] = sessionValue;
+              return;
+            }
+
+            if (profileValue && profileValue !== sessionValue) {
+              updates[key] = profileValue;
+            }
           }
         );
+
+        if (
+          !photoDirty &&
+          profile.photoURL &&
+          profile.photoURL !== session.photoURL
+        ) {
+          updates.photoURL = profile.photoURL;
+        }
+
+        if (Object.keys(repairs).length && firebase.updateProfileFields) {
+          firebase.updateProfileFields(repairs).catch(function (error) {
+            console.warn(
+              "[profile] Could not restore missing profile fields:",
+              error
+            );
+          });
+        }
 
         if (!Object.keys(updates).length) return;
         api.updateSession(updates);

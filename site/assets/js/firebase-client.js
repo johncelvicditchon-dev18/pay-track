@@ -653,8 +653,26 @@
     }
   }
 
+  /*
+   * Firestore's PATCH replaces the document unless an update mask is supplied.
+   * Always mask the fields we write so unrelated profile data is preserved.
+   */
+  function withUpdateMask(url, data) {
+    var keys = Object.keys(data || {});
+    if (!keys.length) return url;
+
+    return (
+      url +
+      keys
+        .map(function (key) {
+          return "&updateMask.fieldPaths=" + encodeURIComponent(key);
+        })
+        .join("")
+    );
+  }
+
   function patchProfile(uid, data) {
-    return authorizedFetch(userDocUrl(uid), {
+    return authorizedFetch(withUpdateMask(userDocUrl(uid), data), {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fields: encodeFields(data) })
@@ -692,6 +710,26 @@
 
   client.ensureProfile = function () {
     return client.getProfile();
+  };
+
+  /*
+   * Patch selected profile fields without touching the rest of the document.
+   * Used to restore fields that older photo uploads accidentally replaced.
+   */
+  client.updateProfileFields = function (fields) {
+    var session = storedSession();
+    var uid = String(
+      (session && session.uid) ||
+        tokenUid(session && session.idToken) ||
+        ""
+    );
+
+    if (!uid) return Promise.reject(makeError("Session expired.", "auth"));
+    if (!fields || !Object.keys(fields).length) return Promise.resolve(true);
+
+    return patchProfile(uid, fields).then(function () {
+      return true;
+    });
   };
 
   /*
@@ -1832,13 +1870,16 @@
   }
 
   function patchDocument(path, data) {
-    return authorizedFetch(BASE_URL + "/" + path + KEY_PARAM, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ fields: encodeFields(data) })
-    }).then(readJson);
+    return authorizedFetch(
+      withUpdateMask(BASE_URL + "/" + path + KEY_PARAM, data),
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ fields: encodeFields(data) })
+      }
+    ).then(readJson);
   }
 
   function getDocumentOrNull(path) {
