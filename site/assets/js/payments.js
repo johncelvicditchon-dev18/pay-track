@@ -91,30 +91,29 @@
   function termOf(source) {
     var semester = String((source && source.semester) || "").trim();
     var year = String((source && source.academicYear) || "").trim();
+    var term = String((source && source.term) || "").trim().toUpperCase();
 
-    if (!semester && !year) return "";
-    return (semester || "UNASSIGNED") + (year ? " · " + year : "");
+    if (!semester && !year && !term) return "";
+
+    var base = (semester || "UNASSIGNED") + (year ? " · " + year : "");
+    return base + (term ? " · " + term : "");
   }
 
-  function compareTerms(a, b) {
-    var aParts = String(a).split("·");
-    var bParts = String(b).split("·");
-    var aYear = (aParts[1] || "").trim();
-    var bYear = (bParts[1] || "").trim();
+  function studentInTerm(terms, term) {
+    if (window.TCGCTerms && window.TCGCTerms.studentMatchesTerm) {
+      return window.TCGCTerms.studentMatchesTerm(terms, term);
+    }
 
-    if (aYear !== bYear) return bYear.localeCompare(aYear);
-
-    var order = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
-    var ai = order.indexOf((aParts[0] || "").trim());
-    var bi = order.indexOf((bParts[0] || "").trim());
-
-    if (ai === -1) ai = 99;
-    if (bi === -1) bi = 99;
-
-    return ai - bi;
+    return Array.isArray(terms) && terms.indexOf(term) !== -1;
   }
 
   function chargeMatchesType(charge, type) {
+    var typeTerm = String((type && type.term) || "").trim().toUpperCase();
+    var chargeTerm = String((charge && charge.term) || "").trim().toUpperCase();
+
+    // Never let a MIDTERM charge settle a FINAL payment type (or vice versa).
+    if (typeTerm && chargeTerm && typeTerm !== chargeTerm) return false;
+
     var label = typeKey(type.label || type.name);
     var name = typeKey(type.name || type.label);
     var chargeType = typeKey(charge.typeLabel || charge.label);
@@ -197,7 +196,7 @@
     var termStudents = term
       ? allStudents.filter(function (student) {
           var terms = Array.isArray(student.terms) ? student.terms : [];
-          return terms.indexOf(term) !== -1;
+          return studentInTerm(terms, term);
         })
       : [];
 
@@ -230,7 +229,7 @@
         ? "Showing " +
           termStudents.length +
           (termStudents.length === 1 ? " student" : " students") +
-          " imported in " +
+          " for " +
           term +
           "."
         : "";
@@ -250,7 +249,7 @@
         empty.innerHTML = !allStudents.length
           ? "<p>No students imported yet.</p><small>Import students first, then create payment types and record payments.</small>"
           : !term || !termStudents.length
-          ? "<p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER/ACADEMIC YEAR.</p>"
+          ? "<p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER / ACADEMIC YEAR / TERM.</p>"
           : "<p>No students match your search.</p><small>Try another Student ID or name.</small>";
       }
       return;

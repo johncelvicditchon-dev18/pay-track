@@ -286,7 +286,7 @@
   function importRows(rows) {
     if (!activeTerm) {
       setStatus(
-        "Select a semester / academic year in the filter above before importing students.",
+        "Select a semester / academic year / term in the filter above before importing students.",
         "error"
       );
       if (termSelect) termSelect.focus();
@@ -436,7 +436,7 @@
     importButton.disabled = !ready;
     importButton.title = ready
       ? "Import students for " + activeTerm
-      : "Select a semester / academic year first";
+      : "Select a semester / academic year / term first";
   }
 
   function refreshTermData(force) {
@@ -461,6 +461,11 @@
     if (activeTerm) {
       all = all.filter(function (student) {
         var terms = Array.isArray(student.terms) ? student.terms : [];
+
+        if (window.TCGCTerms && window.TCGCTerms.studentMatchesTerm) {
+          return window.TCGCTerms.studentMatchesTerm(terms, activeTerm);
+        }
+
         return terms.indexOf(activeTerm) !== -1;
       });
     } else if (Object.keys(hidden).length) {
@@ -551,7 +556,7 @@
         emptyState.innerHTML = !COUNCIL
           ? "<p>No Council/Organization assigned.</p><small>Contact the Finance Office to assign your council or organization before importing students.</small>"
           : activeTerm || all.length === 0
-          ? "<p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER/ACADEMIC YEAR.</p>"
+          ? "<p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER / ACADEMIC YEAR / TERM.</p>"
           : "<p>No students match your search.</p><small>Try a different name, ID, program, year, or classification.</small>";
       }
     }
@@ -879,7 +884,7 @@
       }
       if (!activeTerm) {
         setStatus(
-          "Select a semester / academic year in the filter above before importing students.",
+          "Select a semester / academic year / term in the filter above before importing students.",
           "error"
         );
         if (termSelect) termSelect.focus();

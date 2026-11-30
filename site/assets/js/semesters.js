@@ -20,6 +20,7 @@
   var createForm = document.getElementById("new-semester-form");
   var createValue = document.getElementById("new-semester-value");
   var createYear = document.getElementById("new-semester-year");
+  var createTerm = document.getElementById("new-semester-term");
   var createHint = document.getElementById("semester-hint");
   var createClose = document.getElementById("new-semester-close");
   var createCancel = document.getElementById("new-semester-cancel");
@@ -28,6 +29,7 @@
   var editForm = document.getElementById("semester-edit-form");
   var editValue = document.getElementById("edit-semester-value");
   var editYear = document.getElementById("edit-semester-year");
+  var editTerm = document.getElementById("edit-semester-term");
   var editError = document.getElementById("semester-edit-error");
   var editClose = document.getElementById("semester-dialog-close");
   var editCancel = document.getElementById("semester-edit-cancel");
@@ -35,6 +37,7 @@
   if (!body) return;
 
   var SEMESTERS = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
+  var TERMS = ["MIDTERM", "FINAL"];
   var items = [];
   var editingItem = null;
 
@@ -52,6 +55,19 @@
     var year = String(item.academicYear || "").trim();
     if (!semester && !year) return item.label || "";
     return (semester || "UNASSIGNED") + (year ? " · " + year : "");
+  }
+
+  function termOf(item) {
+    return String(item && item.term ? item.term : "").trim().toUpperCase();
+  }
+
+  function fullLabel(semester, year, term) {
+    var sem = String(semester || "").trim();
+    var yr = String(year || "").trim();
+    var tm = String(term || "").trim().toUpperCase();
+
+    if (!sem && !yr) return tm;
+    return (sem || "UNASSIGNED") + (yr ? " · " + yr : "") + (tm ? " · " + tm : "");
   }
 
   function actionIcon(name) {
@@ -106,6 +122,15 @@
       }).join("");
   }
 
+  function fillTermOptions(select) {
+    if (!select) return;
+
+    select.innerHTML =
+      TERMS.map(function (term) {
+        return '<option value="' + esc(term) + '">' + esc(term) + "</option>";
+      }).join("");
+  }
+
   function invalidateTerms() {
     if (window.TCGCTerms) window.TCGCTerms.invalidate();
   }
@@ -129,6 +154,9 @@
           "<tr>" +
           '<td class="cell-name">' +
           esc(labelOf(item)) +
+          "</td>" +
+          "<td>" +
+          (termOf(item) ? esc(termOf(item)) : "—") +
           "</td>" +
           '<td><span class="pay-status ' +
           (hidden ? "pay-status--due" : "pay-status--paid") +
@@ -185,7 +213,7 @@
       })
       .catch(function (error) {
         console.warn("[semesters] Could not load semesters:", error);
-        setCreateHint("Couldn't load semesters. Check your connection and rules.", "error");
+        setCreateHint("Couldn't load the semester catalog. Check your connection and rules.", "error");
       });
   }
 
@@ -203,6 +231,7 @@
     setCreateHint("");
     if (createValue) createValue.selectedIndex = 0;
     if (createYear) createYear.value = "";
+    if (createTerm) createTerm.selectedIndex = 0;
 
     if (typeof createDialog.showModal === "function") createDialog.showModal();
     else createDialog.setAttribute("open", "open");
@@ -224,6 +253,7 @@
     editingItem = item;
     if (editValue) editValue.value = item.semester || SEMESTERS[0];
     if (editYear) editYear.value = item.academicYear || "";
+    if (editTerm) editTerm.value = termOf(item) || TERMS[0];
     setEditError("");
 
     if (typeof editDialog.showModal === "function") editDialog.showModal();
@@ -245,16 +275,18 @@
     return /^\d{4}\s*-\s*\d{4}$/.test(String(value || "").trim());
   }
 
-  function duplicateLabel(semester, year, exceptId) {
-    var label = semester + " · " + year;
+  function duplicateLabel(semester, year, term, exceptId) {
+    var key = fullLabel(semester, year, term);
 
     return items.some(function (item) {
-      return item.id !== exceptId && labelOf(item) === label;
+      return item.id !== exceptId && fullLabel(item.semester, item.academicYear, termOf(item)) === key;
     });
   }
 
   fillSemesterOptions(createValue);
   fillSemesterOptions(editValue);
+  fillTermOptions(createTerm);
+  fillTermOptions(editTerm);
 
   if (createForm) {
     createForm.addEventListener("submit", function (event) {
@@ -262,6 +294,8 @@
 
       var semester = createValue ? createValue.value : "";
       var academicYear = createYear ? createYear.value.trim() : "";
+      var term = createTerm ? String(createTerm.value || "").trim().toUpperCase() : "";
+      var label = fullLabel(semester, academicYear, term);
 
       if (!semester) {
         setCreateHint("Select a semester.", "error");
@@ -273,9 +307,14 @@
         if (createYear) createYear.focus();
         return;
       }
-      if (duplicateLabel(semester, academicYear)) {
-        setCreateHint("That semester / academic year already exists.", "error");
-        if (createYear) createYear.focus();
+      if (!term) {
+        setCreateHint("Select a term (Midterm or Final).", "error");
+        if (createTerm) createTerm.focus();
+        return;
+      }
+      if (duplicateLabel(semester, academicYear, term)) {
+        setCreateHint("That semester / academic year / term already exists.", "error");
+        if (term) createTerm.focus();
         return;
       }
       if (!COUNCIL) {
@@ -285,23 +324,24 @@
 
       var submit = createForm.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
-      setCreateHint("Creating " + semester + " · " + academicYear + "…");
+      setCreateHint("Creating " + label + "…");
 
       window.TCGCFirebase.createSemester({
         semester: semester,
         academicYear: academicYear,
-        label: semester + " · " + academicYear,
+        term: term,
+        label: label,
         council: COUNCIL,
         createdAt: new Date().toISOString()
       })
         .then(function () {
           closeCreate();
           invalidateTerms();
-          setCreateHint("Semester / academic year created.", "success");
+          setCreateHint("Semester / academic year / term created.", "success");
           if (api.toast) {
             api.toast(
-              "Semester / Academic Year created",
-              semester + " · " + academicYear,
+              "Semester / Academic Year / Term created",
+              label,
               "success"
             );
           }
@@ -310,7 +350,7 @@
         .catch(function (error) {
           console.warn("[semesters] Create failed:", error);
           setCreateHint(
-            "Couldn't create the semester / academic year. Check your session and rules.",
+            "Couldn't create the semester / academic year / term. Check your session and rules.",
             "error"
           );
         })
@@ -327,6 +367,7 @@
 
       var semester = editValue ? editValue.value : "";
       var academicYear = editYear ? editYear.value.trim() : "";
+      var term = editTerm ? String(editTerm.value || "").trim().toUpperCase() : "";
 
       if (!semester) {
         setEditError("Select a semester.");
@@ -336,8 +377,12 @@
         setEditError("Use an academic year like 2026-2027.");
         return;
       }
-      if (duplicateLabel(semester, academicYear, editingItem.id)) {
-        setEditError("That semester / academic year already exists.");
+      if (!term) {
+        setEditError("Select a term (Midterm or Final).");
+        return;
+      }
+      if (duplicateLabel(semester, academicYear, term, editingItem.id)) {
+        setEditError("That semester / academic year / term already exists.");
         return;
       }
 
@@ -346,7 +391,8 @@
 
       window.TCGCFirebase.updateSemester(editingItem.id, {
         semester: semester,
-        academicYear: academicYear
+        academicYear: academicYear,
+        term: term
       })
         .then(function () {
           closeEdit();
@@ -355,7 +401,7 @@
         })
         .catch(function (error) {
           console.warn("[semesters] Update failed:", error);
-          setEditError("Couldn't update the semester / academic year.");
+          setEditError("Couldn't update the semester / academic year / term.");
         })
         .then(function () {
           if (submit) submit.disabled = false;
@@ -385,7 +431,9 @@
       if (action === "delete") {
         if (
           !window.confirm(
-            "Delete semester “" + labelOf(item) + "”? Payment types already created under it will keep their records."
+            "Delete term “" +
+              fullLabel(item.semester, item.academicYear, termOf(item)) +
+              "”? Payment types already created under it will keep their records."
           )
         ) {
           return;

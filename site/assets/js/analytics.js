@@ -47,6 +47,11 @@
     if (activeTerm) {
       students = students.filter(function (student) {
         var terms = Array.isArray(student.terms) ? student.terms : [];
+
+        if (window.TCGCTerms && window.TCGCTerms.studentMatchesTerm) {
+          return window.TCGCTerms.studentMatchesTerm(terms, activeTerm);
+        }
+
         return terms.indexOf(activeTerm) !== -1;
       });
     } else {
@@ -301,7 +306,7 @@
 
     if (!total) {
       chartEl.innerHTML =
-        '<div class="chart-empty"><p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER/ACADEMIC YEAR.</p></div>';
+        '<div class="chart-empty"><p>NO IMPORTED STUDENTS WITH THE SELECTED SEMESTER / ACADEMIC YEAR / TERM.</p></div>';
       return;
     }
 

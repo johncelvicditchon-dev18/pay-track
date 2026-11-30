@@ -101,7 +101,7 @@
 
     if (!term) {
       setHint(
-        "Select a semester / academic year in the filter above before creating a payment type.",
+        "Select a semester / academic year / term in the filter above before creating a payment type.",
         "error"
       );
       if (termSelect) termSelect.focus();
@@ -173,7 +173,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML =
-          "<p>SELECT SEMESTER TO DISPLAY CREATED PAYMENTS TYPE</p>";
+          "<p>SELECT A SEMESTER / ACADEMIC YEAR / TERM TO DISPLAY CREATED PAYMENT TYPES</p>";
       }
       return;
     }
@@ -272,7 +272,7 @@
     }
     if (!term) {
       setHint(
-        "Select a semester / academic year in the filter above before creating a payment type.",
+        "Select a semester / academic year / term in the filter above before creating a payment type.",
         "error"
       );
       if (termSelect) termSelect.focus();
@@ -300,8 +300,17 @@
     var academicYear = semesterItem
       ? String(semesterItem.academicYear || "").trim()
       : (termParts[1] || "").trim();
+    var termName = semesterItem
+      ? String(semesterItem.term || "").trim().toUpperCase()
+      : (termParts[2] || "").trim().toUpperCase();
 
-    var label = semester + " - " + academicYear + " | " + name;
+    var label =
+      semester +
+      " - " +
+      academicYear +
+      (termName ? " (" + termName + ")" : "") +
+      " | " +
+      name;
     var submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     setHint("Creating " + label + "…");
@@ -310,6 +319,7 @@
       label: label,
       semester: semester,
       academicYear: academicYear,
+      term: termName,
       name: name,
       amount: amount,
       council: COUNCIL,

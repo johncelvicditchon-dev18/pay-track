@@ -85,7 +85,7 @@
               <rect x="3" y="5" width="18" height="16" rx="2" />
               <path d="M8 3v4M16 3v4M3 11h18" />
             </svg>
-            Semester / Academic Year
+            Semester / Academic Year / Term
           </a>
         </nav>
 
@@ -139,7 +139,7 @@
           <!-- ============ ANALYTICS TAB ============ -->
           <section class="dash-view" id="analytics" data-view-panel="analytics" hidden>
             <div class="term-filter term-filter--bar">
-              <label for="analytics-term">Semester / Academic Year</label>
+              <label for="analytics-term">Semester / Academic Year / Term</label>
               <select id="analytics-term"></select>
             </div>
 
@@ -184,7 +184,7 @@
               </div>
 
               <div class="term-filter">
-                <label for="students-term">Semester / Academic Year</label>
+                <label for="students-term">Semester / Academic Year / Term</label>
                 <select id="students-term"></select>
               </div>
 
@@ -255,7 +255,7 @@
               </div>
 
               <div class="pay-filter__type">
-                <label for="payment-record-term">Semester / Academic Year</label>
+                <label for="payment-record-term">Semester / Academic Year / Term</label>
                 <select id="payment-record-term"></select>
               </div>
             </div>
@@ -282,7 +282,7 @@
           <section class="dash-view" id="payment-types" data-view-panel="payment-types" hidden>
             <div class="pay-toolbar">
               <div class="term-filter">
-                <label for="payment-types-term">Semester / Academic Year</label>
+                <label for="payment-types-term">Semester / Academic Year / Term</label>
                 <select id="payment-types-term"></select>
               </div>
 
@@ -318,7 +318,7 @@
             <div class="pay-toolbar">
               <div></div>
               <button class="btn btn--primary btn--sm" type="button" id="new-semester">
-                NEW SEMESTER / ACADEMIC YEAR
+                NEW SEMESTER / ACADEMIC YEAR / TERM
               </button>
             </div>
 
@@ -328,6 +328,7 @@
                   <thead>
                     <tr>
                       <th scope="col">Semester / Academic Year</th>
+                      <th scope="col">Term</th>
                       <th scope="col">Status</th>
                       <th scope="col">Actions</th>
                     </tr>
@@ -337,7 +338,7 @@
               </div>
 
               <div class="accounts-empty" id="semesters-empty">
-                <p>No semester / academic year yet.</p>
+                <p>No semester / academic year / term yet.</p>
                 <small>Create one above so it appears in every tab's filter.</small>
               </div>
             </div>
@@ -615,7 +616,7 @@
     <dialog class="edit-dialog" id="semester-dialog" aria-labelledby="semester-dialog-title">
       <form class="edit-form" id="semester-edit-form" novalidate>
         <header class="edit-form__head">
-          <h2 id="semester-dialog-title">Edit semester / academic year</h2>
+          <h2 id="semester-dialog-title">Edit semester / academic year / term</h2>
           <button class="edit-form__close" type="button" id="semester-dialog-close" aria-label="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -631,6 +632,10 @@
           <div class="field">
             <label for="edit-semester-year">Academic Year</label>
             <input type="text" id="edit-semester-year" placeholder="2026-2027" required />
+          </div>
+          <div class="field">
+            <label for="edit-semester-term">Term</label>
+            <select id="edit-semester-term" required></select>
           </div>
         </div>
 
@@ -651,7 +656,7 @@
     <dialog class="edit-dialog" id="new-semester-dialog" aria-labelledby="new-semester-title">
       <form class="edit-form" id="new-semester-form" novalidate>
         <header class="edit-form__head">
-          <h2 id="new-semester-title">New semester / academic year</h2>
+          <h2 id="new-semester-title">New semester / academic year / term</h2>
           <button class="edit-form__close" type="button" id="new-semester-close" aria-label="Close">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
@@ -668,6 +673,10 @@
             <label for="new-semester-year">Academic Year</label>
             <input type="text" id="new-semester-year" placeholder="2026-2027" required />
           </div>
+          <div class="field">
+            <label for="new-semester-term">Term</label>
+            <select id="new-semester-term" required></select>
+          </div>
         </div>
 
         <p class="pay-form__hint" id="semester-hint" role="status"></p>
@@ -678,7 +687,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            Create semester / academic year
+            Create semester / academic year / term
           </button>
         </footer>
       </form>

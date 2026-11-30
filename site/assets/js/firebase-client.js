@@ -1025,11 +1025,19 @@
 
       var type = decodeFields(document.fields || {});
 
+      if (updates.term !== undefined) {
+        type.term = String(updates.term || "").trim().toUpperCase();
+      }
       if (updates.name) {
         type.name = String(updates.name).trim().toUpperCase();
         type.label =
           type.semester && type.academicYear
-            ? type.semester + " - " + type.academicYear + " | " + type.name
+            ? type.semester +
+              " - " +
+              type.academicYear +
+              (type.term ? " (" + type.term + ")" : "") +
+              " | " +
+              type.name
             : type.name;
       }
       if (updates.amount != null) {
@@ -1135,10 +1143,14 @@
       if (updates.academicYear) {
         item.academicYear = String(updates.academicYear).trim();
       }
+      if (updates.term !== undefined) {
+        item.term = String(updates.term || "").trim().toUpperCase();
+      }
 
       item.label =
         (item.semester || "") +
-        (item.academicYear ? " · " + item.academicYear : "");
+        (item.academicYear ? " · " + item.academicYear : "") +
+        (item.term ? " · " + item.term : "");
 
       return patchDocument(path, item).then(function () {
         return item;
@@ -1210,6 +1222,7 @@
         unit: type.council || council,
         semester: type.semester || "",
         academicYear: type.academicYear || "",
+        term: type.term || "",
         typeLabel: type.label || type.name || "Payment",
         amount: amount,
         paid: Math.min(paid, amount),
@@ -1246,7 +1259,9 @@
         yearLevel: record.yearLevel || student.year || "",
         statement:
           record.statement ||
-          [type.semester, type.academicYear].filter(Boolean).join(" - "),
+          [type.semester, type.academicYear, type.term]
+            .filter(Boolean)
+            .join(" - "),
         updated: new Date().toLocaleDateString("en-PH", {
           year: "numeric",
           month: "long",
@@ -1437,6 +1452,7 @@
           typeLabel: name,
           semester: "",
           academicYear: "",
+          term: "",
           amount: amount,
           paid: 0,
           dueDate: "",
@@ -1522,11 +1538,16 @@
         }
       );
 
+      var typeTerm = String(type.term || "").trim().toUpperCase();
+
       var existing = charges.filter(function (charge) {
         var label = String(charge.typeLabel || charge.label || "").toLowerCase();
         var name = String(charge.label || "").toLowerCase();
+        var chargeTerm = String(charge.term || "").trim().toUpperCase();
+        var sameTerm = !typeTerm || !chargeTerm || chargeTerm === typeTerm;
 
         return (
+          sameTerm &&
           !charge.locked &&
           charge.paid < charge.amount &&
           (label === typeLabel.toLowerCase() ||
@@ -1561,6 +1582,7 @@
           typeLabel: typeLabel,
           semester: type.semester || "",
           academicYear: type.academicYear || "",
+          term: type.term || "",
           amount: chargeAmount,
           paid: appliedAmount,
           dueDate: "",

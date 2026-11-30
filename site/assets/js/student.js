@@ -135,18 +135,22 @@
     }
   }
 
+  var TERM_ORDER = ["MIDTERM", "FINAL"];
+
   function groupCharges(charges) {
     var groups = {};
 
     charges.forEach(function (charge) {
       var semester = String(charge.semester || "").trim();
       var year = String(charge.academicYear || "").trim();
-      var key = (semester || "UNASSIGNED") + "||" + year;
+      var term = String(charge.term || "").trim().toUpperCase();
+      var key = (semester || "UNASSIGNED") + "||" + year + "||" + term;
 
       if (!groups[key]) {
         groups[key] = {
           semester: semester || "Unassigned semester",
           year: year,
+          term: term,
           charges: []
         };
       }
@@ -162,9 +166,17 @@
         var ai = SEMESTER_ORDER.indexOf(a.semester.toUpperCase());
         var bi = SEMESTER_ORDER.indexOf(b.semester.toUpperCase());
         if (a.year !== b.year) return String(b.year).localeCompare(String(a.year));
-        if (ai === -1) return 1;
-        if (bi === -1) return -1;
-        return ai - bi;
+        if (ai !== bi) {
+          if (ai === -1) return 1;
+          if (bi === -1) return -1;
+          return ai - bi;
+        }
+
+        var at = TERM_ORDER.indexOf(a.term);
+        var bt = TERM_ORDER.indexOf(b.term);
+        if (at === -1) at = 99;
+        if (bt === -1) bt = 99;
+        return at - bt;
       });
   }
 
@@ -210,10 +222,15 @@
   function semesterKey(charge) {
     var semester = String(charge.semester || "").trim();
     var year = String(charge.academicYear || "").trim();
+    var term = String(charge.term || "").trim().toUpperCase();
 
-    if (!semester && !year) return "";
+    if (!semester && !year && !term) return "";
 
-    return (semester || "Unassigned") + (year ? " · " + year : "");
+    return (
+      (semester || "Unassigned") +
+      (year ? " · " + year : "") +
+      (term ? " · " + term : "")
+    );
   }
 
   function applyRecordFilters(records) {
@@ -245,7 +262,7 @@
     printButton.disabled = !ready;
     printButton.title = ready
       ? "Print the selected payment statement"
-      : "Select a council/organization and semester first";
+      : "Select a council/organization and semester / term first";
   }
 
   function populateFilters(records) {
@@ -301,7 +318,7 @@
       });
 
       semesterFilter.innerHTML =
-        '<option value="">ALL SEMESTERS</option>' +
+        '<option value="">ALL SEMESTERS / TERMS</option>' +
         Object.keys(semesters)
           .sort()
           .map(function (key) {
@@ -630,7 +647,7 @@
         .join("");
 
       var councilLabel = activeCouncil || "All councils / organizations";
-      var semesterLabel = activeSemester || "All semesters";
+      var semesterLabel = activeSemester || "All semesters / terms";
       var officer = latestOfficer(charges);
 
       groupsEl.innerHTML =
@@ -828,7 +845,7 @@
         if (api.toast) {
           api.toast(
             "Select filters first",
-            "Choose a council/organization and a semester before printing.",
+            "Choose a council/organization and a semester / term before printing.",
             "info"
           );
         }

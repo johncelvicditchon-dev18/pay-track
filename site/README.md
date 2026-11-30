@@ -55,14 +55,27 @@ Both lookups use public reads of `students`/`paymentRecords`, so
 `firestore.rules` keeps writes disabled — only signed-in officers can add or
 change data.
 
+## Semester / academic year / term catalog
+
+Officers use the **Semester / Academic Year / Term** tab to create catalog
+entries. Each entry combines a semester (`1ST SEMESTER`, `2ND SEMESTER`,
+`SUMMER`), an academic year (`2026-2027`), and a term (`MIDTERM` or `FINAL`), so
+the same semester/year can be created once per term. Catalog entries are stored
+in the `semesters` collection and drive the combined options shown in every
+Semester / Academic Year / Term filter (such as
+`1ST SEMESTER · 2026-2027 · MIDTERM`). Hiding an entry removes it from those
+filters without deleting the payment types already created under it.
+
 ## Payment types and charges
 
 Officers use the **Payments** tab to:
 
-- create payment types such as `2ND SEMESTER - 2026-2027 | MEMBERSHIP FEE`
-  (semester, academic year, name, scope, category), stored in `paymentTypes`;
+- create payment types such as
+  `2ND SEMESTER - 2026-2027 (MIDTERM) | MEMBERSHIP FEE` (semester, academic
+  year, term, name, scope, category), stored in `paymentTypes`;
 - post a charge to one of their council's students, which merges a new entry
   into that student's `paymentRecords/<council>::<studentId>` document with the
-  semester, academic year, type label, amount, paid amount, and due date.
+  semester, academic year, term, type label, amount, paid amount, and due date.
 
-Students then see those charges grouped by semester and type in their portal.
+Students then see those charges grouped by semester, term, and type in their
+portal, and can filter by semester / term.

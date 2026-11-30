@@ -25,30 +25,91 @@
       .replace(/'/g, "&#039;");
   }
 
-  function termFrom(source) {
-    var semester = String((source && source.semester) || "").trim();
-    var year = String((source && source.academicYear) || "").trim();
+  var SEMESTER_ORDER = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
+  var TERM_ORDER = ["MIDTERM", "FINAL"];
+
+  function textOf(value) {
+    return String(value == null ? "" : value).trim();
+  }
+
+  function termOf(source) {
+    return textOf(source && source.term).toUpperCase();
+  }
+
+  // Semester / academic year without the term, e.g. "1ST SEMESTER · 2026-2027".
+  function semesterKey(source) {
+    var semester = textOf(source && source.semester);
+    var year = textOf(source && source.academicYear);
 
     if (!semester && !year) return "";
     return (semester || "UNASSIGNED") + (year ? " · " + year : "");
   }
 
+  // Full term key, e.g. "1ST SEMESTER · 2026-2027 · MIDTERM".
+  function termFrom(source) {
+    var base = semesterKey(source);
+    var term = termOf(source);
+
+    if (!base) return term;
+    return base + (term ? " · " + term : "");
+  }
+
+  // Strip a trailing term from a full key, tolerating older bare keys.
+  function semesterOf(term) {
+    var parts = String(term == null ? "" : term).split("·");
+
+    if (parts.length >= 3) {
+      return textOf(parts[0]) + " · " + textOf(parts[1]);
+    }
+
+    return textOf(term);
+  }
+
+  function termPartOf(term) {
+    var parts = String(term == null ? "" : term).split("·");
+    return parts.length >= 3 ? textOf(parts[2]).toUpperCase() : "";
+  }
+
+  /*
+   * Students are enrolled for a whole semester / academic year, so a student
+   * stays visible under every term of that semester. Term-specific entries are
+   * still honoured, and older bare semester keys keep matching as well.
+   */
+  function studentMatchesTerm(terms, term) {
+    if (!term) return true;
+
+    var list = Array.isArray(terms) ? terms : [];
+    var selected = textOf(term);
+    var semester = semesterOf(selected);
+
+    return list.some(function (entry) {
+      var value = textOf(entry);
+      return value === selected || semesterOf(value) === semester;
+    });
+  }
+
   function sortTerms(a, b) {
     var aParts = String(a).split("·");
     var bParts = String(b).split("·");
-    var aYear = (aParts[1] || "").trim();
-    var bYear = (bParts[1] || "").trim();
+    var aYear = textOf(aParts[1]);
+    var bYear = textOf(bParts[1]);
 
     if (aYear !== bYear) return bYear.localeCompare(aYear);
 
-    var order = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
-    var ai = order.indexOf((aParts[0] || "").trim());
-    var bi = order.indexOf((bParts[0] || "").trim());
+    var ai = SEMESTER_ORDER.indexOf(textOf(aParts[0]));
+    var bi = SEMESTER_ORDER.indexOf(textOf(bParts[0]));
 
     if (ai === -1) ai = 99;
     if (bi === -1) bi = 99;
+    if (ai !== bi) return ai - bi;
 
-    return ai - bi;
+    var aTerm = aParts.length >= 3 ? TERM_ORDER.indexOf(textOf(aParts[2]).toUpperCase()) : -1;
+    var bTerm = bParts.length >= 3 ? TERM_ORDER.indexOf(textOf(bParts[2]).toUpperCase()) : -1;
+
+    if (aTerm === -1) aTerm = -1;
+    if (bTerm === -1) bTerm = -1;
+
+    return aTerm - bTerm;
   }
 
   function load(force) {
@@ -151,7 +212,7 @@
 
     if (!terms.length) {
       select.innerHTML =
-        '<option value="" disabled selected>NO SEMESTER / ACADEMIC YEAR YET</option>';
+        '<option value="" disabled selected>NO SEMESTER / ACADEMIC YEAR / TERM YET</option>';
       select.value = "";
       return;
     }
@@ -196,6 +257,11 @@
     hiddenTerms: hiddenTerms,
     studentIds: studentIds,
     termFrom: termFrom,
+    semesterKey: semesterKey,
+    semesterOf: semesterOf,
+    termOf: termOf,
+    termPartOf: termPartOf,
+    studentMatchesTerm: studentMatchesTerm,
     invalidate: invalidate
   };
 })();

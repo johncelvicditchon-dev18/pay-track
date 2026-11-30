@@ -40,8 +40,8 @@ service cloud.firestore {
         && resource.data.council == signedInCouncil();
     }
 
-    // Semester / academic year catalog. Terms are reused as filters in every
-    // tab, so they are publicly readable like payment types.
+    // Semester / academic year / term catalog (MIDTERM, FINAL). Entries are
+    // reused as filters in every tab, so they are publicly readable.
     match /semesters/{semesterId} {
       allow read: if true;
       allow create, update: if request.auth != null
