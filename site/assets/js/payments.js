@@ -746,7 +746,7 @@
           "<td>" +
           (disabled
             ? '<span class="row-note">—</span>'
-            : '<input class="pay-or" type="text" inputmode="numeric" pattern="[0-9]*" data-type-id="' +
+            : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
               '" placeholder="Enter OR number" aria-label="Official Receipt Number" />') +
           "</td>" +
@@ -943,7 +943,6 @@
       var date = dateInput.value;
       var entries = [];
       var missingRef = null;
-      var invalidRef = null;
 
       Array.prototype.forEach.call(
         typeRows.querySelectorAll("input.pay-input"),
@@ -962,9 +961,6 @@
           var orValue = orInput ? orInput.value.trim() : "";
 
           if (!orValue && !missingRef) missingRef = orInput;
-          if (orValue && !/^\d+$/.test(orValue) && !invalidRef) {
-            invalidRef = orInput;
-          }
 
           entries.push({
             type: type,
@@ -989,11 +985,6 @@
           "Enter the Official Receipt Number for every payment you entered."
         );
         missingRef.focus();
-        return;
-      }
-      if (invalidRef) {
-        setError("OR numbers must contain digits only.");
-        invalidRef.focus();
         return;
       }
 
