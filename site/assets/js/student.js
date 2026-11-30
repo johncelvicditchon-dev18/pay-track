@@ -207,6 +207,36 @@
       .replace(/\s+/g, "");
   }
 
+  function compareSemesterKeys(a, b) {
+    var aParts = String(a).split("·");
+    var bParts = String(b).split("·");
+    var aYear = String(aParts[1] || "").trim();
+    var bYear = String(bParts[1] || "").trim();
+
+    if (aYear !== bYear) return bYear.localeCompare(aYear);
+
+    var ai = SEMESTER_ORDER.indexOf(String(aParts[0] || "").trim());
+    var bi = SEMESTER_ORDER.indexOf(String(bParts[0] || "").trim());
+
+    if (ai === -1) ai = 99;
+    if (bi === -1) bi = 99;
+    if (ai !== bi) return ai - bi;
+
+    var at =
+      aParts.length >= 3
+        ? TERM_ORDER.indexOf(String(aParts[2] || "").trim().toUpperCase())
+        : 99;
+    var bt =
+      bParts.length >= 3
+        ? TERM_ORDER.indexOf(String(bParts[2] || "").trim().toUpperCase())
+        : 99;
+
+    if (at === -1) at = 99;
+    if (bt === -1) bt = 99;
+
+    return at - bt;
+  }
+
   function groupCharges(charges) {
     var groups = {};
 
@@ -392,7 +422,7 @@
       semesterFilter.innerHTML =
         '<option value="">ALL SEMESTERS / TERMS</option>' +
         Object.keys(semesters)
-          .sort()
+          .sort(compareSemesterKeys)
           .map(function (key) {
             return (
               '<option value="' + esc(key) + '">' + esc(key) + "</option>"
