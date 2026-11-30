@@ -157,22 +157,64 @@
     return String(value == null ? "" : value)
       .trim()
       .replace(/\s+/g, " ")
+      .toUpperCase()
+      .replace(/\./g, "")
+      .replace(/\bFIRST\b/g, "1ST")
+      .replace(/\bSECOND\b/g, "2ND")
+      .replace(/\bTHIRD\b/g, "3RD")
+      .replace(/\bFOURTH\b/g, "4TH")
+      .replace(/\bSEM\b/g, "SEMESTER")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function normalizeTerm(value) {
+    var text = String(value == null ? "" : value)
+      .trim()
+      .toUpperCase()
+      .replace(/[\s\-_.]/g, "");
+
+    if (text === "MIDTERM") return "MIDTERM";
+    if (text === "FINAL" || text === "FINALS" || text === "FINALTERM") {
+      return "FINAL";
+    }
+
+    return text;
+  }
+
+  function splitSemester(value) {
+    var raw = String(value == null ? "" : value)
+      .trim()
+      .replace(/\s+/g, " ")
       .toUpperCase();
+    var term = "";
+    var match = raw.match(/^(.*?)[\s(]*\b(MIDTERM|MID TERM|FINALS?)\b[\s)]*$/);
+
+    if (match) {
+      raw = match[1].trim();
+      term = normalizeTerm(match[2]);
+    }
+
+    return { semester: normalizeSemester(raw), term: term };
   }
 
   function normalizeYear(value) {
     return String(value == null ? "" : value)
       .trim()
-      .replace(/\s*-\s*/g, "-");
+      .replace(/[\u2010-\u2015\u2212]/g, "-")
+      .replace(/\s*-\s*/g, "-")
+      .replace(/\//g, "-")
+      .replace(/\s+/g, "");
   }
 
   function groupCharges(charges) {
     var groups = {};
 
     charges.forEach(function (charge) {
-      var semester = normalizeSemester(charge.semester);
+      var split = splitSemester(charge.semester);
+      var semester = split.semester;
       var year = normalizeYear(charge.academicYear);
-      var term = String(charge.term || "").trim().toUpperCase();
+      var term = normalizeTerm(charge.term) || split.term;
       var key = (semester || "UNASSIGNED") + "||" + year + "||" + term;
 
       if (!groups[key]) {
@@ -249,9 +291,10 @@
   }
 
   function semesterKey(charge) {
-    var semester = normalizeSemester(charge.semester);
+    var split = splitSemester(charge.semester);
+    var semester = split.semester;
     var year = normalizeYear(charge.academicYear);
-    var term = String(charge.term || "").trim().toUpperCase();
+    var term = normalizeTerm(charge.term) || split.term;
 
     if (!semester && !year && !term) return "";
 
