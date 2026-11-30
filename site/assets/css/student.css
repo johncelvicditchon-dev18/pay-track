@@ -363,6 +363,10 @@ body.student-page.is-dashboard #student-groups .student-empty {
   font-weight: 800;
 }
 
+.student-payments-table__total strong {
+  font-weight: 800;
+}
+
 .student-type__status {
   flex: none;
   padding: 3px 9px;

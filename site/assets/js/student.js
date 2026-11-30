@@ -776,10 +776,10 @@
 
       var totalRow =
         '<tfoot><tr class="student-payments-table__total">' +
-        '<td colspan="7">TOTAL</td>' +
-        '<td class="num">' +
+        '<td colspan="7"><strong>TOTAL</strong></td>' +
+        '<td class="num"><strong>' +
         money(totalAmountPaid) +
-        "</td>" +
+        "</strong></td>" +
         "<td></td>" +
         "</tr></tfoot>";
 
