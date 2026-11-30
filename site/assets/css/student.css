@@ -352,15 +352,15 @@ body.student-page.is-dashboard #student-groups .student-empty {
 }
 
 .student-payments-table__total td[colspan] {
-  color: var(--muted);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-.student-payments-table__total .num.is-due {
-  color: #a5372b;
+.student-payments-table__total .num {
+  color: var(--green-800);
+  font-weight: 800;
 }
 
 .student-type__status {
