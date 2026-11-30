@@ -280,7 +280,7 @@
             .then(function (result) {
               if (!result.profileFound || !result.profile) {
                 fail(
-                  "No registered account was found for that Student ID. Contact the Finance Office to register your account."
+                  "No registered account was found for that Student ID."
                 );
                 return;
               }
