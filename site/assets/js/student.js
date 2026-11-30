@@ -404,6 +404,9 @@
       var semesters = {};
 
       records.forEach(function (record) {
+        var code = String(record.council || "").trim().toUpperCase();
+        if (activeCouncil && code !== activeCouncil) return;
+
         (Array.isArray(record.charges) ? record.charges : []).forEach(
           function (charge) {
             var key = semesterKey(charge);
@@ -927,6 +930,7 @@
   if (councilFilter) {
     councilFilter.addEventListener("change", function () {
       activeCouncil = councilFilter.value;
+      populateFilters(allRecords);
       updatePrintState();
       render(allRecords);
     });
