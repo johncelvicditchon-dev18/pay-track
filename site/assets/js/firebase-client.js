@@ -1580,33 +1580,6 @@
     return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
   }
 
-  /*
-   * One Firestore document per council + semester + year + term + payment type
-   * + OR number. Creating it with an exists:false precondition makes the
-   * number unique even when two officers record payments at the same time.
-   */
-  function orDocName(council, type, ref) {
-    var key = [
-      council,
-      type.semester || "",
-      type.academicYear || "",
-      type.term || "",
-      type.id || type.name || type.label || "",
-      normalizeOr(ref)
-    ]
-      .map(function (part) {
-        return encodeURIComponent(String(part || "").trim());
-      })
-      .join("::");
-
-    return (
-      "projects/" +
-      PROJECT_ID +
-      "/databases/(default)/documents/orNumbers/" +
-      key
-    );
-  }
-
   client.normalizeOr = normalizeOr;
 
   client.applyPaymentType = function (options) {
@@ -1845,58 +1818,9 @@
             : "Fully paid for this semester"
       });
 
-      var writes = [
-        {
-          update: {
-            name: paymentDocName(council, studentId),
-            fields: encodeFields(nextRecord)
-          }
-        },
-        {
-          update: {
-            name: orDocName(council, type, ref),
-            fields: encodeFields({
-              council: council,
-              studentId: studentId,
-              typeId: type.id || "",
-              typeLabel: typeLabel,
-              semester: type.semester || "",
-              academicYear: type.academicYear || "",
-              term: type.term || "",
-              ref: ref,
-              normalizedRef: normalizeOr(ref),
-              amount: appliedAmount,
-              date: date,
-              recordedBy: officer.name || "",
-              recordedById: officer.studentId || "",
-              createdAt: new Date().toISOString()
-            })
-          },
-          currentDocument: { exists: false }
-        }
-      ];
-
-      return commit(writes)
-        .then(function () {
-          return nextRecord;
-        })
-        .catch(function (error) {
-          if (
-            error &&
-            (error.code === "already-exists" ||
-              /ALREADY_EXISTS|FAILED_PRECONDITION|precondition|already exists/i.test(
-                String(error.message || "")
-              ))
-          ) {
-            throw makeError(
-              "That OR number is already used for " +
-                typeName +
-                ". Use a different OR number.",
-              "or-duplicate"
-            );
-          }
-          throw error;
-        });
+      return patchDocument(path, nextRecord).then(function () {
+        return nextRecord;
+      });
     });
   };
 

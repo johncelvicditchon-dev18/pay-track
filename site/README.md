@@ -106,10 +106,8 @@ Official Receipt (OR) numbers have no format restriction (for example `1`, `2`,
 `300`, or `OR-001`) but must be unique per **council + semester + academic year
 + term + payment type**. Each payment type keeps its own series, so the same OR
 number may appear under a different payment type. The Record Payment field
-blocks duplicates before writing and stores a create-only `orNumbers` document
-in the same Firestore commit so two officers cannot use the same OR number at
-the same time. Deploy the latest `firestore.rules` for the `orNumbers`
-collection.
+checks existing `paymentRecords` for duplicates before saving, and stores the OR
+as `payments[].ref` on the student's payment record.
 
 Students then see those charges grouped by semester, term, and type in their
 portal, and can filter by semester / term.

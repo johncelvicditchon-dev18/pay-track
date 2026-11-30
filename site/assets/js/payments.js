@@ -748,7 +748,7 @@
             ? '<span class="row-note">—</span>'
             : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
-              '" placeholder="Enter OR number" aria-label="Official Receipt Number" />') +
+              '" placeholder="Enter OR number" aria-label="Official Receipt Number" required aria-required="true" />') +
           "</td>" +
           "</tr>"
         );
@@ -799,6 +799,22 @@
       if (value < 0) input.value = "";
 
       updatePaymentTotal();
+    });
+
+    typeRows.addEventListener("input", function (event) {
+      var input = event.target;
+      if (!input || !input.matches("input.pay-or")) return;
+
+      if (input.value.trim()) {
+        input.classList.remove("is-invalid");
+        input.removeAttribute("aria-invalid");
+
+        if (errorEl && !errorEl.hidden) {
+          if (String(errorEl.textContent || "").indexOf("OR number") !== -1) {
+            setError("");
+          }
+        }
+      }
     });
 
     typeRows.addEventListener("change", function (event) {
@@ -864,10 +880,8 @@
       return sum + entry.amount;
     }, 0);
 
-    var failedEntry = null;
     var chain = entries.reduce(function (previous, entry) {
       return previous.then(function () {
-        failedEntry = entry;
         return window.TCGCFirebase.recordTypedPayment({
           council: COUNCIL,
           studentId: studentId,
@@ -902,21 +916,6 @@
           );
         } else if (error && error.code === "overpaid") {
           setError("That amount is more than the remaining balance.");
-        } else if (error && error.code === "or-duplicate") {
-          var failedTypeName =
-            failedEntry && (failedEntry.type.name || failedEntry.type.label);
-          var failedRef = failedEntry && failedEntry.ref;
-
-          setError(
-            failedRef
-              ? "OR #" +
-                  failedRef +
-                  " is already used for " +
-                  (failedTypeName || "this payment type") +
-                  ". Use a different OR number."
-              : error.message ||
-                  "That OR number is already used for this payment type. Use a different OR number."
-          );
         } else if (error && error.code === "permission-denied") {
           setError(
             "Firestore denied the payment. Log out and log in again, then make sure the latest firestore.rules are deployed."
@@ -960,7 +959,9 @@
           var orInput = row ? row.querySelector(".pay-or") : null;
           var orValue = orInput ? orInput.value.trim() : "";
 
-          if (!orValue && !missingRef) missingRef = orInput;
+          if ((!orInput || !orValue) && !missingRef) {
+            missingRef = { input: orInput, type: type };
+          }
 
           entries.push({
             type: type,
@@ -981,10 +982,18 @@
         return;
       }
       if (missingRef) {
-        setError(
-          "Enter the Official Receipt Number for every payment you entered."
-        );
-        missingRef.focus();
+        var missingTypeName =
+          (missingRef.type &&
+            (missingRef.type.name || missingRef.type.label)) ||
+          "this payment type";
+
+        setError("Enter the OR number for " + missingTypeName + ".");
+
+        if (missingRef.input) {
+          missingRef.input.classList.add("is-invalid");
+          missingRef.input.setAttribute("aria-invalid", "true");
+          missingRef.input.focus();
+        }
         return;
       }
 

@@ -2493,6 +2493,12 @@ html:has(.dashboard-page) {
   box-shadow: 0 0 0 3px rgba(21, 125, 84, 0.12);
 }
 
+.pay-or.is-invalid {
+  border-color: #b23a22;
+  background: #fff5f2;
+  box-shadow: 0 0 0 3px rgba(178, 58, 34, 0.12);
+}
+
 .pay-form-total span {
   display: inline-flex;
   align-items: center;
