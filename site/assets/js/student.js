@@ -680,7 +680,7 @@
         '<th class="num">Balance</th>' +
         "<th>Status</th>" +
         "<th>Payment Date</th>" +
-        "<th>Official Receipt Number</th>" +
+        "<th>OR Number</th>" +
         '<th class="num">Amount Paid</th>' +
         "<th>Assisted By</th>" +
         "</tr></thead>" +
