@@ -93,10 +93,6 @@ Semester / Academic Year / Term filter (such as
 `1ST SEMESTER · 2026-2027 · MIDTERM`). Hiding an entry removes it from those
 filters without deleting the payment types already created under it.
 
-The selected term is shared across the dashboard tabs, so moving between
-Analytics, Students, Payment Record, Transaction, and Payment Types keeps the
-same Semester / Academic Year / Term filter.
-
 ## Payment types and charges
 
 Officers use the **Payments** tab to:
