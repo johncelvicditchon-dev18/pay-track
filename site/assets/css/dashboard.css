@@ -2010,6 +2010,34 @@ html:has(.dashboard-page) {
   .dashboard-page .registry-table td:nth-child(7)::before {
     content: "Actions";
   }
+
+  .dashboard-page .transactions-table td::before {
+    content: attr(data-label);
+  }
+}
+
+.transactions-table .transaction-assist {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.25;
+}
+
+.transactions-table .transaction-assist b {
+  font-weight: 700;
+}
+
+.transactions-table .transaction-assist small {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .dashboard-page .transactions-table .transaction-assist {
+    align-items: flex-end;
+    text-align: right;
+  }
 }
 
 @supports (height: 100dvh) {

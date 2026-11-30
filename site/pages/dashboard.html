@@ -65,6 +65,13 @@
             </svg>
             Payment Record
           </a>
+          <a class="side-link" href="#transactions" data-view="transactions">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5h16v14l-4-2-4 2-4-2-4 2V5Z" />
+              <path d="M8 9h8M8 13h5" />
+            </svg>
+            Transaction
+          </a>
           <a class="side-link" href="#payment-types" data-view="payment-types">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2Z" />
@@ -278,6 +285,58 @@
               <div class="accounts-empty" id="payments-empty">
                 <p>No students imported yet.</p>
                 <small>Import students first, then create payment types and record payments.</small>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ TRANSACTIONS TAB ============ -->
+          <section class="dash-view" id="transactions" data-view-panel="transactions" hidden>
+            <div class="pay-filter">
+              <label class="records-search pay-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m21 21-4.3-4.3" />
+                  <circle cx="10.5" cy="10.5" r="7.5" />
+                </svg>
+                <input
+                  type="search"
+                  id="transactions-search"
+                  placeholder="Search ID, name, payment type, OR number"
+                  autocomplete="off"
+                  aria-label="Search transactions"
+                />
+              </label>
+
+              <div class="pay-filter__type">
+                <label for="transactions-term">Semester / Academic Year / Term</label>
+                <select id="transactions-term"></select>
+              </div>
+            </div>
+
+            <p class="records-status" id="transactions-status" role="status"></p>
+
+            <div class="accounts-table-wrap">
+              <div class="accounts-table-scroll" id="transactions-table-wrap" hidden>
+                <table class="accounts-table transactions-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">ID Number</th>
+                      <th scope="col">Full Name</th>
+                      <th scope="col">Payment Type</th>
+                      <th scope="col" class="num">Due</th>
+                      <th scope="col" class="num">Balance</th>
+                      <th scope="col" class="num">Paid</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Date of Payment</th>
+                      <th scope="col">Assisted By</th>
+                    </tr>
+                  </thead>
+                  <tbody id="transactions-body"></tbody>
+                </table>
+              </div>
+
+              <div class="accounts-empty" id="transactions-empty" hidden>
+                <p>No transactions yet.</p>
+                <small>Payments recorded in this council will appear here.</small>
               </div>
             </div>
           </section>
@@ -826,6 +885,7 @@
     <script src="../assets/js/students.js"></script>
     <script src="../assets/js/analytics.js"></script>
     <script src="../assets/js/payments.js"></script>
+    <script src="../assets/js/transactions.js"></script>
     <script src="../assets/js/payment-types.js"></script>
     <script src="../assets/js/semesters.js"></script>
     <script src="../assets/js/dashboard.js"></script>

@@ -1,0 +1,382 @@
+/* =========================================================
+   TCGC PayTrack — transaction log
+   Flat list of every recorded payment, filtered by the
+   shared Semester / Academic Year / Term select.
+   ========================================================= */
+
+(function () {
+  "use strict";
+
+  var api = window.TCGC;
+  if (!api) return;
+
+  var body = document.getElementById("transactions-body");
+  var tableWrap = document.getElementById("transactions-table-wrap");
+  var empty = document.getElementById("transactions-empty");
+  var searchInput = document.getElementById("transactions-search");
+  var termSelect = document.getElementById("transactions-term");
+  var statusEl = document.getElementById("transactions-status");
+
+  if (!body) return;
+
+  var session = api.getSession ? api.getSession() : null;
+  var COUNCIL =
+    session && session.council ? api.normalizeCouncil(session.council) : "";
+
+  var records = [];
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function money(value) {
+    return (
+      "₱" +
+      Number(value || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })
+    );
+  }
+
+  function typeKey(value) {
+    return String(value == null ? "" : value).trim().toLowerCase();
+  }
+
+  function setStatus(message) {
+    if (statusEl) statusEl.textContent = message || "";
+  }
+
+  function formatDate(value) {
+    var raw = String(value || "").trim();
+    if (!raw) return "—";
+
+    var parsed = new Date(raw.length <= 10 ? raw + "T00:00:00" : raw);
+    if (isNaN(parsed.getTime())) return raw;
+
+    return parsed.toLocaleDateString("en-PH", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function typeNameOf(payment, charge) {
+    var label = String(
+      (payment && payment.label) ||
+        (charge && charge.typeLabel) ||
+        (charge && charge.label) ||
+        ""
+    );
+    var parts = label.split("|");
+    var name = (parts.length > 1 ? parts[parts.length - 1] : label).trim();
+
+    return name || "Payment";
+  }
+
+  function chargeMatchesPayment(charge, payment) {
+    var paymentTypeId = String((payment && payment.typeId) || "");
+    var chargeTypeId = String((charge && charge.typeId) || "");
+
+    if (paymentTypeId && chargeTypeId) {
+      return paymentTypeId === chargeTypeId;
+    }
+
+    var paymentLabel = typeKey(
+      (payment && (payment.label || payment.typeLabel)) || ""
+    );
+    var chargeLabel = typeKey(
+      (charge && (charge.typeLabel || charge.label)) || ""
+    );
+    var chargeName = typeKey((charge && charge.label) || "");
+
+    return paymentLabel === chargeLabel || paymentLabel === chargeName;
+  }
+
+  function findCharge(charges, payment) {
+    return (
+      charges.filter(function (charge) {
+        return chargeMatchesPayment(charge, payment);
+      })[0] || null
+    );
+  }
+
+  function termFromLabel(label) {
+    var match = String(label || "").match(
+      /^(.+?)\s+-\s+(\d{4}\s*-\s*\d{4})(?:\s*\(([^)]+)\))?\s*\|/
+    );
+
+    if (!match) return "";
+
+    return [match[1].trim(), match[2].trim(), (match[3] || "").trim().toUpperCase()]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  function termKeyOf(payment, charge) {
+    var key = window.TCGCTerms ? window.TCGCTerms.termFrom(payment) : "";
+    if (key) return key;
+
+    if (charge && window.TCGCTerms) {
+      key = window.TCGCTerms.termFrom(charge);
+      if (key) return key;
+    }
+
+    return termFromLabel(
+      (payment && (payment.label || payment.typeLabel)) ||
+        (charge && (charge.typeLabel || charge.label)) ||
+        ""
+    );
+  }
+
+  function termMatches(paymentTerm, selected) {
+    if (!selected) return true;
+    if (paymentTerm === selected) return true;
+
+    var semesterOf =
+      window.TCGCTerms && window.TCGCTerms.semesterOf
+        ? window.TCGCTerms.semesterOf
+        : function (value) {
+            return String(value || "");
+          };
+
+    var selectedSemester = semesterOf(selected);
+    var paymentSemester = semesterOf(paymentTerm);
+    var selectedHasTerm = selectedSemester !== selected;
+    var paymentHasTerm = paymentSemester !== paymentTerm;
+
+    if (selectedHasTerm) {
+      // A term-specific filter also matches older bare-semester payments.
+      return !paymentHasTerm && paymentSemester === selectedSemester;
+    }
+
+    // A bare semester filter shows every term under that semester.
+    return paymentSemester === selectedSemester;
+  }
+
+  function statusOf(payment, balance) {
+    var value = String((payment && payment.paymentStatus) || "").trim();
+
+    if (/^full$/i.test(value)) return { label: "Paid", tone: "paid" };
+    if (/^partial$/i.test(value)) return { label: "Partial", tone: "lack" };
+    if (value) return { label: value, tone: "paid" };
+    if (payment && payment.status) {
+      return { label: String(payment.status), tone: "paid" };
+    }
+
+    return balance > 0
+      ? { label: "Partial", tone: "lack" }
+      : { label: "Paid", tone: "paid" };
+  }
+
+  function rowsFromRecords() {
+    var rows = [];
+
+    records.forEach(function (record) {
+      var studentId = String(record.studentId || "").trim();
+      var fullName = String(record.name || "").trim() || studentId || "—";
+      var charges = Array.isArray(record.charges) ? record.charges : [];
+      var payments = Array.isArray(record.payments) ? record.payments : [];
+
+      payments.forEach(function (payment) {
+        var charge = findCharge(charges, payment);
+        var paid = Number(payment.amount || 0);
+        var balance =
+          payment.balanceAfter == null
+            ? charge
+              ? Math.max(
+                  Number(charge.amount || 0) - Number(charge.paid || 0),
+                  0
+                )
+              : 0
+            : Math.max(Number(payment.balanceAfter), 0);
+        var due = charge ? Number(charge.amount || 0) : paid + balance;
+        var paymentType = typeNameOf(payment, charge);
+        var assistedBy = String(payment.recordedBy || "").trim();
+        var assistedPosition = String(payment.recordedByPosition || "").trim();
+        var status = statusOf(payment, balance);
+        var date = String(payment.date || "");
+        var termKey = termKeyOf(payment, charge);
+        var searchText = [
+          studentId,
+          fullName,
+          paymentType,
+          status.label,
+          assistedBy,
+          payment.ref || "",
+          date
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        rows.push({
+          studentId: studentId,
+          fullName: fullName,
+          paymentType: paymentType,
+          due: due,
+          balance: balance,
+          paid: paid,
+          status: status,
+          date: date,
+          assistedBy: assistedBy,
+          assistedPosition: assistedPosition,
+          termKey: termKey,
+          sortDate: String(payment.recordedAt || date || ""),
+          searchText: searchText
+        });
+      });
+    });
+
+    return rows.sort(function (a, b) {
+      if (a.sortDate !== b.sortDate) {
+        return String(b.sortDate).localeCompare(String(a.sortDate));
+      }
+      return String(a.studentId).localeCompare(String(b.studentId));
+    });
+  }
+
+  function fillTermSelect(data) {
+    if (!termSelect) return;
+
+    var current = termSelect.value;
+    window.TCGCTerms.fillSelect(termSelect, data);
+
+    if (termSelect.options.length === 1 && termSelect.options[0].disabled) {
+      return;
+    }
+
+    var all = document.createElement("option");
+    all.value = "";
+    all.textContent = "ALL SEMESTERS / TERMS";
+    termSelect.insertBefore(all, termSelect.firstChild);
+
+    var found = false;
+    Array.prototype.forEach.call(termSelect.options, function (option) {
+      if (option.value === current) found = true;
+    });
+
+    termSelect.value = found ? current : "";
+  }
+
+  function render() {
+    var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    var selectedTerm = termSelect ? termSelect.value : "";
+    var rows = rowsFromRecords().filter(function (row) {
+      if (selectedTerm && !termMatches(row.termKey, selectedTerm)) return false;
+      if (query && row.searchText.indexOf(query) === -1) return false;
+      return true;
+    });
+
+    if (!rows.length) {
+      body.innerHTML = "";
+      if (tableWrap) tableWrap.hidden = true;
+      if (empty) {
+        empty.hidden = false;
+        empty.innerHTML =
+          records.length && (query || selectedTerm)
+            ? "<p>No transactions match your search or filter.</p>"
+            : "<p>No transactions yet.</p><small>Payments recorded in this council will appear here.</small>";
+      }
+      setStatus("");
+      return;
+    }
+
+    if (empty) empty.hidden = true;
+    if (tableWrap) tableWrap.hidden = false;
+
+    body.innerHTML = rows
+      .map(function (row) {
+        var statusClass =
+          row.status.tone === "lack" ? "pay-status--lack" : "pay-status--paid";
+
+        return (
+          "<tr>" +
+          '<td data-label="ID Number">' +
+          esc(row.studentId || "—") +
+          "</td>" +
+          '<td data-label="Full Name" class="cell-name">' +
+          esc(row.fullName) +
+          "</td>" +
+          '<td data-label="Payment Type">' +
+          esc(row.paymentType) +
+          "</td>" +
+          '<td data-label="Due" class="num">' +
+          money(row.due) +
+          "</td>" +
+          '<td data-label="Balance" class="num">' +
+          money(row.balance) +
+          "</td>" +
+          '<td data-label="Paid" class="num">' +
+          money(row.paid) +
+          "</td>" +
+          '<td data-label="Status"><span class="pay-status ' +
+          statusClass +
+          '">' +
+          esc(row.status.label) +
+          "</span></td>" +
+          '<td data-label="Date of Payment">' +
+          esc(formatDate(row.date)) +
+          "</td>" +
+          '<td data-label="Assisted By"><span class="transaction-assist"><b>' +
+          esc(row.assistedBy || "—") +
+          "</b>" +
+          (row.assistedPosition
+            ? "<small>" + esc(row.assistedPosition) + "</small>"
+            : "") +
+          "</span></td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+
+    setStatus(
+      "Showing " +
+        rows.length +
+        (rows.length === 1 ? " transaction" : " transactions") +
+        (selectedTerm ? " for " + selectedTerm : "") +
+        "."
+    );
+  }
+
+  function load(force) {
+    if (!COUNCIL) {
+      records = [];
+      render();
+      setStatus("Your account has no Council/Organization assigned.");
+      return Promise.resolve();
+    }
+
+    if (!window.TCGCTerms) {
+      records = [];
+      render();
+      return Promise.resolve();
+    }
+
+    return window.TCGCTerms.load(force)
+      .then(function (data) {
+        records = (data && data.records) || [];
+        fillTermSelect(data);
+        render();
+      })
+      .catch(function (error) {
+        console.warn("[transactions] Could not load transactions:", error);
+        records = [];
+        render();
+        setStatus("Couldn't load transactions. Check your connection and rules.");
+      });
+  }
+
+  if (searchInput) searchInput.addEventListener("input", render);
+  if (termSelect) termSelect.addEventListener("change", render);
+
+  window.TCGCRefreshTransactions = function () {
+    return load(true);
+  };
+
+  load();
+})();

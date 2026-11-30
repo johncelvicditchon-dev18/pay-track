@@ -178,6 +178,7 @@
     analytics: "Analytics",
     students: "Students",
     payments: "Payment Record",
+    transactions: "Transaction",
     "payment-types": "Payment Types",
     semesters: "Semester / Academic Year / Term"
   };
@@ -217,6 +218,12 @@
     }
     if (name === "payments" && typeof window.TCGCRefreshPayments === "function") {
       window.TCGCRefreshPayments();
+    }
+    if (
+      name === "transactions" &&
+      typeof window.TCGCRefreshTransactions === "function"
+    ) {
+      window.TCGCRefreshTransactions();
     }
     if (
       name === "payment-types" &&

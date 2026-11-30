@@ -189,6 +189,9 @@
       (Array.isArray(record.charges) ? record.charges : []).forEach(function (charge) {
         add(termFrom(charge));
       });
+      (Array.isArray(record.payments) ? record.payments : []).forEach(function (payment) {
+        add(termFrom(payment));
+      });
     });
 
     return values.sort(sortTerms);
