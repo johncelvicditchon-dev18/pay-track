@@ -790,6 +790,66 @@
     });
   };
 
+  function bytesToHex(bytes) {
+    return Array.prototype.map
+      .call(bytes, function (byte) {
+        return ("0" + byte.toString(16)).slice(-2);
+      })
+      .join("");
+  }
+
+  /*
+   * Firebase Auth keeps its own password hash. This extra PBKDF2 hash is for
+   * the Firestore profile so the record includes a salted password digest
+   * instead of the plain password. It is never used to sign in.
+   */
+  function hashPassword(password) {
+    var cryptoApi = window.crypto || window.msCrypto;
+
+    if (
+      !cryptoApi ||
+      !cryptoApi.subtle ||
+      !cryptoApi.getRandomValues ||
+      typeof TextEncoder !== "function"
+    ) {
+      console.warn("[firebase] Web Crypto is unavailable; skipping password hash.");
+      return Promise.resolve(null);
+    }
+
+    var iterations = 150000;
+    var salt = cryptoApi.getRandomValues(new Uint8Array(16));
+    var encoder = new TextEncoder();
+
+    return cryptoApi.subtle
+      .importKey("raw", encoder.encode(password), { name: "PBKDF2" }, false, [
+        "deriveBits"
+      ])
+      .then(function (key) {
+        return cryptoApi.subtle.deriveBits(
+          {
+            name: "PBKDF2",
+            salt: salt,
+            iterations: iterations,
+            hash: "SHA-256"
+          },
+          key,
+          256
+        );
+      })
+      .then(function (bits) {
+        return {
+          algorithm: "PBKDF2-SHA256",
+          iterations: iterations,
+          salt: bytesToHex(salt),
+          hash: bytesToHex(new Uint8Array(bits))
+        };
+      })
+      .catch(function (error) {
+        console.warn("[firebase] Could not hash the password:", error);
+        return null;
+      });
+  }
+
   client.createAccount = function (account) {
     var email = studentEmail(account.studentId);
 
@@ -836,34 +896,47 @@
         createdAt: new Date().toISOString()
       };
 
-      return window
-        .fetch(userDocUrl(data.localId), {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: "Bearer " + data.idToken
-          },
-          body: JSON.stringify({ fields: userFields(profile) })
-        })
-        .then(readJson)
-        .then(function () {
-          return {
-            uid: data.localId,
-            idToken: data.idToken,
-            profile: profile,
-            profileSaved: true
+      return hashPassword(account.password).then(function (hash) {
+        var fields = userFields(profile);
+
+        if (hash) {
+          fields.passwordHash = { stringValue: hash.hash };
+          fields.passwordSalt = { stringValue: hash.salt };
+          fields.passwordHashAlgorithm = { stringValue: hash.algorithm };
+          fields.passwordHashIterations = {
+            integerValue: String(hash.iterations)
           };
-        })
-        .catch(function (error) {
-          // The Auth login exists; the Firestore profile can be retried later.
-          console.warn("[firebase] Could not save the user profile:", error);
-          return {
-            uid: data.localId,
-            idToken: data.idToken,
-            profile: profile,
-            profileSaved: false
-          };
-        });
+        }
+
+        return window
+          .fetch(userDocUrl(data.localId), {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + data.idToken
+            },
+            body: JSON.stringify({ fields: fields })
+          })
+          .then(readJson)
+          .then(function () {
+            return {
+              uid: data.localId,
+              idToken: data.idToken,
+              profile: profile,
+              profileSaved: true
+            };
+          })
+          .catch(function (error) {
+            // The Auth login exists; the Firestore profile can be retried later.
+            console.warn("[firebase] Could not save the user profile:", error);
+            return {
+              uid: data.localId,
+              idToken: data.idToken,
+              profile: profile,
+              profileSaved: false
+            };
+          });
+      });
     });
   };
 
