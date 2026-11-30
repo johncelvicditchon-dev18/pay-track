@@ -16,6 +16,7 @@
 
   var closeButton = document.getElementById("officer-profile-close");
   var cancelButton = document.getElementById("officer-profile-cancel");
+  var passwordToggle = document.getElementById("profile-password-toggle");
 
   var avatarEl = document.getElementById("profile-avatar");
   var nameEl = document.getElementById("profile-name");
@@ -200,19 +201,38 @@
     setStatus("");
   }
 
+  function showPasswordPanel() {
+    if (!form) return;
+
+    form.hidden = false;
+    if (passwordToggle) {
+      passwordToggle.hidden = true;
+      passwordToggle.setAttribute("aria-expanded", "true");
+    }
+
+    window.setTimeout(function () {
+      if (currentInput) currentInput.focus();
+    }, 60);
+  }
+
+  function hidePasswordPanel() {
+    if (form) form.hidden = true;
+    if (passwordToggle) {
+      passwordToggle.hidden = false;
+      passwordToggle.setAttribute("aria-expanded", "false");
+    }
+    clearPasswordForm();
+  }
+
   function openDialog() {
     if (dialog.open) return;
 
-    clearPasswordForm();
+    hidePasswordPanel();
     render();
     syncProfile();
 
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "open");
-
-    window.setTimeout(function () {
-      if (currentInput) currentInput.focus();
-    }, 60);
   }
 
   function closeDialog() {
@@ -222,11 +242,16 @@
 
   trigger.addEventListener("click", openDialog);
   if (closeButton) closeButton.addEventListener("click", closeDialog);
-  if (cancelButton) cancelButton.addEventListener("click", closeDialog);
+  if (cancelButton) cancelButton.addEventListener("click", hidePasswordPanel);
+  if (passwordToggle) {
+    passwordToggle.addEventListener("click", showPasswordPanel);
+  }
 
   dialog.addEventListener("click", function (event) {
     if (event.target === dialog) closeDialog();
   });
+
+  dialog.addEventListener("close", hidePasswordPanel);
 
   /* ---------- profile photo ---------- */
   function resizePhoto(dataUrl, done) {

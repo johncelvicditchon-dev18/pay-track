@@ -1554,10 +1554,28 @@ html:has(.dashboard-page) {
   font-weight: 700;
 }
 
+.profile-security {
+  margin-top: 18px;
+}
+
+.profile-password-toggle {
+  width: 100%;
+  justify-content: center;
+  letter-spacing: 0.06em;
+}
+
+.profile-password-toggle[hidden] {
+  display: none;
+}
+
 .profile-form {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--line);
+}
+
+.profile-form[hidden] {
+  display: none;
 }
 
 .profile-form h3 {

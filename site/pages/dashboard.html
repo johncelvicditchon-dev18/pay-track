@@ -616,7 +616,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20 6 9 17l-5-5" />
             </svg>
-            Create semester / academic year / term
+            Save
           </button>
         </footer>
       </form>
@@ -684,13 +684,29 @@
           </div>
         </dl>
 
-        <form class="profile-form" id="officer-password-form" novalidate>
-          <h3>Change password</h3>
-          <p class="profile-hint">
-            Use at least 8 characters with both letters and numbers.
-          </p>
+        <div class="profile-security">
+          <button
+            class="btn btn--outline btn--sm profile-password-toggle"
+            type="button"
+            id="profile-password-toggle"
+            aria-expanded="false"
+            aria-controls="officer-password-form"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              <path d="M12 14.5v2.5" />
+            </svg>
+            CHANGE PASSWORD
+          </button>
 
-          <input type="text" id="profile-username" autocomplete="username" hidden />
+          <form class="profile-form" id="officer-password-form" novalidate hidden>
+            <h3>Change password</h3>
+            <p class="profile-hint">
+              Use at least 8 characters with both letters and numbers.
+            </p>
+
+            <input type="text" id="profile-username" autocomplete="username" hidden />
 
           <div class="profile-fields">
             <div class="field field--wide">
@@ -785,15 +801,16 @@
           <p class="edit-form__error" id="profile-password-error" role="alert" hidden></p>
           <p class="profile-hint profile-status" id="profile-password-status" role="status"></p>
 
-          <footer class="edit-form__actions">
-            <button class="btn btn--outline btn--sm" type="button" id="officer-profile-cancel">
-              Close
-            </button>
-            <button class="btn btn--primary btn--sm" type="submit" id="profile-password-submit">
-              Update password
-            </button>
-          </footer>
-        </form>
+            <footer class="edit-form__actions">
+              <button class="btn btn--outline btn--sm" type="button" id="officer-profile-cancel">
+                Cancel
+              </button>
+              <button class="btn btn--primary btn--sm" type="submit" id="profile-password-submit">
+                Update password
+              </button>
+            </footer>
+          </form>
+        </div>
       </div>
     </dialog>
 
