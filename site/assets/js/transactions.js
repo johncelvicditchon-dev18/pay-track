@@ -93,7 +93,7 @@
     if (!student) return "";
 
     var lastName = String(student.lastName || "").trim();
-    var given = [student.firstName, student.middleName]
+    var given = [student.firstName, api.middleInitial(student.middleName)]
       .map(function (part) {
         return String(part || "").trim();
       })
@@ -242,9 +242,10 @@
       var recordedName = String(record.name || "").trim();
       var rosterName = names[normalizeId(studentId)] || "";
       var fullName =
-        recordedName && normalizeId(recordedName) !== normalizeId(studentId)
+        rosterName ||
+        (recordedName && normalizeId(recordedName) !== normalizeId(studentId)
           ? recordedName
-          : rosterName;
+          : "");
       var charges = Array.isArray(record.charges) ? record.charges : [];
       var payments = Array.isArray(record.payments) ? record.payments : [];
 

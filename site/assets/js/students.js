@@ -74,7 +74,7 @@
     "STUDENTID",
     "LASTNAME",
     "FIRSTNAME",
-    "MIDDLE NAME",
+    "MIDDLE INITIAL",
     "PROGRAM",
     "YEAR",
     "CLASSIFICATION"
@@ -351,7 +351,7 @@
         council: COUNCIL,
         lastName: readCell(row, map.lastName).toUpperCase(),
         firstName: readCell(row, map.firstName).toUpperCase(),
-        middleName: readCell(row, map.middleName).toUpperCase(),
+        middleName: api.middleInitial(readCell(row, map.middleName)),
         program: readCell(row, map.program),
         year: readCell(row, map.year),
         classification: readCell(row, map.classification),
@@ -488,8 +488,12 @@
       var row = document.createElement("tr");
 
       COLUMN_ORDER.forEach(function (key) {
+        var value =
+          key === "middleName"
+            ? api.middleInitial(student[key])
+            : student[key];
         var cell = document.createElement("td");
-        cell.textContent = student[key] || "—";
+        cell.textContent = value || "—";
         row.appendChild(cell);
       });
 
@@ -628,7 +632,7 @@
     editFields.studentId.value = student.studentId;
     editFields.lastName.value = student.lastName || "";
     editFields.firstName.value = student.firstName || "";
-    editFields.middleName.value = student.middleName || "";
+    editFields.middleName.value = api.middleInitial(student.middleName);
     editFields.program.value = student.program || "";
     editFields.year.value = student.year || "";
     editFields.classification.value = student.classification || "";
@@ -718,7 +722,7 @@
       var studentId = normalizeId(editFields.studentId.value);
       var lastName = editFields.lastName.value.trim().toUpperCase();
       var firstName = editFields.firstName.value.trim().toUpperCase();
-      var middleName = editFields.middleName.value.trim().toUpperCase();
+      var middleName = api.middleInitial(editFields.middleName.value);
 
       if (!studentId) {
         setEditError("Student ID is required.");

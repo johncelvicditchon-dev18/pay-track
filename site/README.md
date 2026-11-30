@@ -59,7 +59,7 @@ rows are written to the Firestore `students` collection (document ID =
 `COUNCIL::STUDENTID`) through the REST client in `assets/js/firebase-client.js`,
 with a per-council `localStorage` cache under
 `tcgc_paytrack_students:<council>`. Re-importing a Student ID updates that row.
-Columns: Student ID, Last Name, First Name, Middle Name, Program, Year,
+Columns: Student ID, Last Name, First Name, Middle Initial, Program, Year,
 Classification. A starter CSV is available from the **Download template** button.
 
 The dashboard requires a signed-in account and uses that account's Firebase

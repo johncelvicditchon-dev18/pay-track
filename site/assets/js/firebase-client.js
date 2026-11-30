@@ -258,7 +258,12 @@
       council: { stringValue: String(student.council || "").toUpperCase() },
       lastName: { stringValue: student.lastName || "" },
       firstName: { stringValue: student.firstName || "" },
-      middleName: { stringValue: student.middleName || "" },
+      middleName: {
+        stringValue:
+          window.TCGC && window.TCGC.middleInitial
+            ? window.TCGC.middleInitial(student.middleName)
+            : student.middleName || ""
+      },
       program: { stringValue: student.program || "" },
       year: { stringValue: student.year || "" },
       classification: { stringValue: student.classification || "" },
@@ -271,6 +276,18 @@
       },
       updatedAt: { timestampValue: new Date().toISOString() }
     };
+  }
+
+  function studentFullName(student) {
+    var middle =
+      window.TCGC && window.TCGC.middleInitial
+        ? window.TCGC.middleInitial(student.middleName)
+        : student.middleName;
+
+    return [student.firstName, middle, student.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
   }
 
   function fieldValue(fields, key) {
@@ -1411,10 +1428,7 @@
         .filter(Boolean)
         .sort();
 
-      var fullName = [student.firstName, student.middleName, student.lastName]
-        .filter(Boolean)
-        .join(" ")
-        .trim();
+      var fullName = studentFullName(student);
 
       var nextRecord = Object.assign({}, record, {
         council: council,
@@ -1636,10 +1650,7 @@
           locked: false
         });
 
-        var fullName = [student.firstName, student.middleName, student.lastName]
-          .filter(Boolean)
-          .join(" ")
-          .trim();
+        var fullName = studentFullName(student);
 
         var nextRecord = Object.assign({}, record, {
           council: council,

@@ -214,6 +214,14 @@
       .join("");
   }
 
+  function middleInitial(value) {
+    var text = String(value == null ? "" : value).trim();
+    if (!text) return "";
+
+    var match = text.match(/[A-Za-z]/);
+    return match ? match[0].toUpperCase() : "";
+  }
+
   /* ---------- toast ---------- */
   var ICONS = {
     success:
@@ -308,6 +316,7 @@
     updateSession: updateSession,
     clearSession: clearSession,
     initials: initials,
+    middleInitial: middleInitial,
     toast: toast
   };
 })();

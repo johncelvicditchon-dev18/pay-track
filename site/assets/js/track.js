@@ -344,7 +344,7 @@
       var student = (match && match.student) || {};
       var record = (match && match.record) || {};
       var last = String(student.lastName || "").trim();
-      var given = [student.firstName, student.middleName]
+      var given = [student.firstName, api.middleInitial(student.middleName)]
         .map(function (part) { return String(part || "").trim(); })
         .filter(Boolean)
         .join(" ");

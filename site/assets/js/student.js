@@ -57,7 +57,7 @@
     if (!student) return "";
 
     var lastName = String(student.lastName || "").trim();
-    var given = [student.firstName, student.middleName]
+    var given = [student.firstName, api.middleInitial(student.middleName)]
       .map(function (part) {
         return String(part || "").trim();
       })
