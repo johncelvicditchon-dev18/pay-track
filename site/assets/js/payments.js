@@ -171,6 +171,28 @@
     return used;
   }
 
+  function nextAvailableOr(type, list) {
+    var used = usedOrsForType(type, list);
+    var next = 1;
+
+    while (used[String(next)]) next += 1;
+
+    return next;
+  }
+
+  function orSuggestionsForType(type, list) {
+    var used = usedOrsForType(type, list);
+    var values = [];
+    var candidate = 1;
+
+    while (values.length < 20 && candidate < 1000000) {
+      if (!used[String(candidate)]) values.push(String(candidate));
+      candidate += 1;
+    }
+
+    return values;
+  }
+
   function findOrConflict(entries, list) {
     var seen = {};
 
@@ -692,7 +714,7 @@
     }
 
     typeRows.innerHTML = active
-      .map(function (type) {
+      .map(function (type, index) {
         var matches = charges.filter(function (charge) {
           return chargeMatchesType(charge, type);
         });
@@ -708,6 +730,14 @@
         var remaining = Math.max(amount - paid, 0);
         var disabled = remaining <= 0;
         var typeId = esc(type.id);
+        var listId = "or-options-" + (type.id || "type-" + index);
+        var orOptions = disabled ? [] : orSuggestionsForType(type);
+        var nextOr = orOptions.length ? orOptions[0] : "";
+        var orOptionsHtml = orOptions
+          .map(function (value) {
+            return '<option value="' + esc(value) + '"></option>';
+          })
+          .join("");
 
         return (
           '<tr data-balance="' + remaining.toFixed(2) + '">' +
@@ -748,7 +778,16 @@
             ? '<span class="row-note">—</span>'
             : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
-              '" placeholder="Enter OR number" aria-label="Official Receipt Number" />') +
+              '" list="' +
+              esc(listId) +
+              '" placeholder="' +
+              (nextOr ? "Next OR: " + esc(nextOr) : "Enter OR number") +
+              '" aria-label="Official Receipt Number" />' +
+              '<datalist id="' +
+              esc(listId) +
+              '">' +
+              orOptionsHtml +
+              "</datalist>") +
           "</td>" +
           "</tr>"
         );
@@ -1000,13 +1039,16 @@
               conflict.entry.type.name ||
               conflict.entry.type.label ||
               "this payment type";
+            var nextOr = nextAvailableOr(conflict.entry.type, list);
 
             setError(
               "OR #" +
                 conflict.entry.ref +
                 " is already used for " +
                 typeName +
-                ". Enter a different OR number."
+                ". Next available: #" +
+                nextOr +
+                "."
             );
             if (conflict.entry.orInput) conflict.entry.orInput.focus();
             if (submit) submit.disabled = false;
