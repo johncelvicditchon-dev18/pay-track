@@ -240,10 +240,6 @@
             Boolean(loginRemember && loginRemember.checked)
           );
 
-          if (window.TCGCFirebase && window.TCGCFirebase.ensureProfile) {
-            window.TCGCFirebase.ensureProfile();
-          }
-
           api.toast(
             "Welcome back, " +
               String(account.name || "Student").trim().split(/\s+/)[0] +
@@ -275,16 +271,6 @@
           );
         }
 
-        var local = api.findUser(normalized);
-
-        function localFallback() {
-          if (local && password === local.password) {
-            finish(local, "");
-            return true;
-          }
-          return false;
-        }
-
         if (
           window.TCGCFirebase &&
           window.TCGCFirebase.available &&
@@ -292,17 +278,23 @@
         ) {
           window.TCGCFirebase.signInAccount(normalized, password)
             .then(function (result) {
-              var profile = result.profile || {};
+              if (!result.profileFound || !result.profile) {
+                fail(
+                  "No registered account was found for that Student ID. Contact the Finance Office to register your account."
+                );
+                return;
+              }
+
+              var profile = result.profile;
 
               finish(
                 {
-                  name: profile.name || (local && local.name) || "Student",
+                  name: profile.name || "Officer",
                   studentId: profile.studentId || normalized,
-                  position: profile.position || (local && local.position) || "",
-                  yearLevel:
-                    profile.yearLevel || (local && local.yearLevel) || "",
-                  council: profile.council || (local && local.council) || "",
-                  photoURL: profile.photoURL || (local && local.photoURL) || ""
+                  position: profile.position || "",
+                  yearLevel: profile.yearLevel || "",
+                  council: profile.council || "",
+                  photoURL: profile.photoURL || ""
                 },
                 result.idToken,
                 result.refreshToken,
@@ -310,9 +302,8 @@
               );
             })
             .catch(function (error) {
-              if (localFallback()) return;
-
               var code = error && error.code;
+
               if (code === "auth-disabled") {
                 fail(
                   "Email/password sign-in isn't enabled in Firebase Authentication."
@@ -335,12 +326,21 @@
                 fail("Too many attempts. Please wait a moment and try again.");
                 return;
               }
+              if (code === "permission-denied" || code === "not-found") {
+                fail(
+                  "We couldn't verify that Student ID in the database. Contact the Finance Office."
+                );
+                return;
+              }
+
               fail();
             });
           return;
         }
 
-        if (!localFallback()) fail();
+        fail(
+          "We couldn't verify your account because the database is unavailable. Check your connection and try again."
+        );
       }, 650);
     });
 
@@ -368,6 +368,18 @@
         "Account created",
         "You can now log in with your student ID and new password.",
         "success"
+      );
+
+      if (window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    }
+
+    if (params.get("denied") === "1") {
+      api.toast(
+        "Access denied",
+        "That account isn't registered in the database, or its profile was removed. Contact the Finance Office.",
+        "error"
       );
 
       if (window.history.replaceState) {
@@ -723,20 +735,9 @@
           return;
         }
 
-        // Offline fallback: keep the account in this browser only.
-        var users = api.getUsers();
-        users.push({
-          name: account.name,
-          studentId: account.studentId,
-          position: account.position,
-          yearLevel: account.yearLevel,
-          council: account.council,
-          password: passwordInput.value,
-          createdAt: account.createdAt
-        });
-
-        api.saveUsers(users);
-        done();
+        fail(
+          "We couldn't create your account because the database is unavailable. Check your connection and try again."
+        );
       }, 700);
     });
   }

@@ -27,12 +27,6 @@
     return;
   }
 
-  // Self-heal a missing or case-mismatched users/{uid}.council profile so
-  // council-scoped writes are not rejected by Firestore rules.
-  if (window.TCGCFirebase && window.TCGCFirebase.ensureProfile) {
-    window.TCGCFirebase.ensureProfile();
-  }
-
   var NAV_KEY = "tcgc_paytrack_nav";
   var shell = document.getElementById("dash-shell");
   var sideNav = document.getElementById("side-nav");
@@ -40,6 +34,36 @@
   var navToggle = document.getElementById("nav-toggle");
   var navClose = document.getElementById("side-close");
   var mobileQuery = window.matchMedia("(max-width: 920px)");
+
+  function denyDashboard() {
+    api.clearSession();
+    window.location.replace("login.html?denied=1");
+  }
+
+  /*
+   * Only accounts with a users/{uid} document may see the officer dashboard.
+   * Keep the shell hidden until Firestore confirms the profile still exists.
+   */
+  if (!window.TCGCFirebase || !window.TCGCFirebase.getProfile) {
+    denyDashboard();
+    return;
+  }
+
+  if (shell) shell.hidden = true;
+
+  window.TCGCFirebase.getProfile()
+    .then(function (profile) {
+      if (!profile) {
+        denyDashboard();
+        return;
+      }
+
+      if (shell) shell.hidden = false;
+    })
+    .catch(function (error) {
+      console.warn("[dashboard] Could not verify the account:", error);
+      denyDashboard();
+    });
 
   function isMobile() {
     return mobileQuery.matches;

@@ -662,54 +662,10 @@
   }
 
   /*
-   * Firestore rules compare the written council with users/{uid}.council.
-   * Repair a missing or case-mismatched profile so officers are not blocked
-   * from writing after logging in.
+   * Read-only check for the signed-in officer's users/{uid} profile. It never
+   * creates or patches a document: access must already exist in Firestore.
+   * Resolves to null when the profile does not exist.
    */
-  client.ensureProfile = function () {
-    var session = storedSession();
-    if (!session) return Promise.resolve(null);
-
-    var uid = String(session.uid || tokenUid(session.idToken) || "");
-    var council = String(session.council || "").trim().toUpperCase();
-
-    if (!uid || !council) return Promise.resolve(null);
-
-    return authorizedFetch(userDocUrl(uid), {})
-      .then(function (response) {
-        if (response.status === 404) {
-          return patchProfile(uid, {
-            name: session.name || "",
-            studentId: session.studentId || "",
-            position: session.position || "",
-            yearLevel: session.yearLevel || "",
-            council: council,
-            photoURL: session.photoURL || "",
-            createdAt: new Date().toISOString()
-          });
-        }
-
-        if (!response.ok) return null;
-
-        return response.json().then(function (document) {
-          var profile = profileFromDocument(document);
-
-          if (String(profile.council || "").toUpperCase() === council) {
-            return profile;
-          }
-
-          return patchProfile(uid, { council: council }).then(function () {
-            profile.council = council;
-            return profile;
-          });
-        });
-      })
-      .catch(function (error) {
-        console.warn("[firebase] Could not verify the officer profile:", error);
-        return null;
-      });
-  };
-
   client.getProfile = function () {
     var session = storedSession();
     var uid = String(
@@ -720,15 +676,22 @@
 
     if (!uid) return Promise.resolve(null);
 
-    return authorizedFetch(userDocUrl(uid), {})
-      .then(function (response) {
-        if (!response.ok) return null;
-        return response.json().then(profileFromDocument);
-      })
-      .catch(function (error) {
-        console.warn("[firebase] Could not load the officer profile:", error);
-        return null;
-      });
+    return authorizedFetch(userDocUrl(uid), {}).then(function (response) {
+      if (response.status === 404) return null;
+
+      if (!response.ok) {
+        throw makeError(
+          "Could not load the account profile.",
+          statusCodeToError(response)
+        );
+      }
+
+      return response.json().then(profileFromDocument);
+    });
+  };
+
+  client.ensureProfile = function () {
+    return client.getProfile();
   };
 
   /*
@@ -956,22 +919,28 @@
         .then(function (document) {
           var profile = profileFromDocument(document);
           if (!profile.studentId) profile.studentId = studentId;
-          return { uid: data.localId, idToken: data.idToken, refreshToken: data.refreshToken, profile: profile };
-        })
-        .catch(function () {
           return {
             uid: data.localId,
             idToken: data.idToken,
             refreshToken: data.refreshToken,
-            profile: {
-              uid: data.localId,
-              name: "",
-              studentId: studentId,
-              position: "",
-              yearLevel: "",
-              council: ""
-            }
+            profile: profile,
+            profileFound: true
           };
+        })
+        .catch(function (error) {
+          // The login exists, but no registered profile was found. Do not let
+          // this Auth account into the dashboards.
+          if (error && error.code === "not-found") {
+            return {
+              uid: data.localId,
+              idToken: data.idToken,
+              refreshToken: data.refreshToken,
+              profile: null,
+              profileFound: false
+            };
+          }
+
+          throw error;
         });
     });
   };

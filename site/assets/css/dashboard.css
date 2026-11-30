@@ -23,6 +23,10 @@ html:has(.dashboard-page) {
   min-height: 0;
 }
 
+.dash-shell[hidden] {
+  display: none !important;
+}
+
 /* ================= SIDEBAR ================= */
 .side-nav {
   position: sticky;

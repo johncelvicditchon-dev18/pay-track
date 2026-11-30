@@ -12,7 +12,9 @@
   var panel = document.getElementById("student-panel");
   var form = document.getElementById("student-id-form");
   var input = document.getElementById("student-id-input");
+  var submitButton = form ? form.querySelector('button[type="submit"]') : null;
   var errorEl = document.getElementById("student-error");
+  var statusEl = document.getElementById("student-status");
   var logoutButton = document.getElementById("student-logout");
   var identityEl = document.getElementById("student-header-identity");
   var identityNameEl = document.getElementById("student-header-name");
@@ -28,6 +30,7 @@
   var hiddenSemesters = {};
   var activeCouncil = "";
   var activeSemester = "";
+  var busy = false;
 
   var SEMESTER_ORDER = ["1ST SEMESTER", "2ND SEMESTER", "SUMMER"];
 
@@ -74,6 +77,17 @@
     input.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
+  function setStatus(message) {
+    if (!statusEl) return;
+    statusEl.textContent = message || "";
+  }
+
+  function setBusy(value) {
+    busy = Boolean(value);
+    if (submitButton) submitButton.disabled = busy;
+    if (form) form.setAttribute("aria-busy", busy ? "true" : "false");
+  }
+
   function studentSession() {
     var session = api.getSession ? api.getSession() : null;
     return session && session.role === "student" ? session : null;
@@ -114,6 +128,8 @@
   function denyAccess(studentId) {
     if (api.clearSession) api.clearSession();
 
+    setStatus("");
+    setBusy(false);
     allRecords = [];
     rosterCouncils = [];
     createdTerms = [];
@@ -126,8 +142,8 @@
     if (groupsEl) groupsEl.innerHTML = "";
     showGate();
     setError(
-      'No student record found for "' + studentId +
-        '". Only students on the imported class list can view payments.'
+      'No registered student record was found for "' + studentId +
+        '". Only students with a class-list or payment record in the database can view payments.'
     );
     if (input) {
       input.value = "";
@@ -677,15 +693,20 @@
   }
 
   function load(studentId, label) {
+    if (busy) return;
+
+    showGate();
+    setError("");
+    setStatus("Checking your record…");
+    setBusy(true);
+
     if (!window.TCGCFirebase || !window.TCGCFirebase.findStudentPayments) {
+      setStatus("");
+      setBusy(false);
       setError("Can't reach Firebase right now. Check your connection and try again.");
-      showGate();
       return;
     }
 
-    setError("");
-    showPanel();
-    updateIdentity(label || "", studentId);
     allRecords = [];
     rosterCouncils = [];
     createdTerms = [];
@@ -743,6 +764,10 @@
           return;
         }
 
+        setStatus("");
+        setBusy(false);
+        showPanel();
+
         rosterCouncils = students
           .map(function (student) {
             return String(student.council || "").trim().toUpperCase();
@@ -759,7 +784,7 @@
           label ||
             formatName(rosterStudent) ||
             (record && record.name) ||
-            ""
+            studentId
         );
 
         if (!payments.length) {
@@ -779,21 +804,25 @@
       })
       .catch(function (error) {
         console.warn("[student] Payment load failed:", error);
-        if (groupsEl) {
-          groupsEl.innerHTML =
-            '<div class="student-empty"><p>We couldn\'t load your payments.</p><small>Check your connection and try again, or contact the Finance Office.</small></div>';
-        }
+        setStatus("");
+        setBusy(false);
+        setError(
+          "We couldn't verify that Student ID right now. Check your connection and try again."
+        );
+        showGate();
+        if (groupsEl) groupsEl.innerHTML = "";
       });
   }
 
   function start(studentId, label) {
-    showPanel();
     load(studentId, label);
   }
 
   if (form && input) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      if (busy) return;
+
       var studentId = api.normalizeStudentId(input.value);
 
       if (!studentId) {

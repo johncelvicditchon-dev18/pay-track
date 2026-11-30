@@ -15,9 +15,13 @@ address (`<student-id>@students.tcgc.local`) built in
 `assets/js/firebase-client.js`. The plain password is never stored locally or in
 Firestore — Firebase Auth keeps its own hash.
 
-Login checks Firebase first; legacy browser-only accounts (created before this
-change) still work as a fallback. After login, the session keeps the Firebase ID
-token so the dashboard can read the council-scoped Firestore data.
+Login is Firebase-only: the account must also have a `users/{uid}` Firestore
+profile. Auth logins without a profile, and legacy browser-only accounts without
+a Firestore record, are denied and returned to the login page. The officer
+dashboard re-checks the profile on every load, and the student portal only opens
+for Student IDs that exist in the `students` or `paymentRecords` collections.
+After login, the session keeps the Firebase ID token so the dashboard can read
+the council-scoped Firestore data.
 
 When an account is created, the browser also derives a **PBKDF2-SHA256** digest
 of the password with a random per-user salt. Firestore stores only the single
