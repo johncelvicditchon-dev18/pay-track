@@ -59,5 +59,16 @@ service cloud.firestore {
         && request.resource.data.council == signedInCouncil();
       allow delete: if false;
     }
+
+    // Official Receipt numbers are unique per council + semester + year + term
+    // + payment type. Documents are create-only; the client uses an exists:false
+    // precondition so a duplicate OR number aborts the whole payment commit.
+    match /orNumbers/{orId} {
+      allow read: if request.auth != null
+        && resource.data.council == signedInCouncil();
+      allow create: if request.auth != null
+        && request.resource.data.council == signedInCouncil();
+      allow update, delete: if false;
+    }
   }
 }

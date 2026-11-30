@@ -126,6 +126,91 @@
     );
   }
 
+  function normalizeOr(value) {
+    if (window.TCGCFirebase && window.TCGCFirebase.normalizeOr) {
+      return window.TCGCFirebase.normalizeOr(value);
+    }
+
+    var text = String(value == null ? "" : value)
+      .trim()
+      .replace(/^#/, "")
+      .toUpperCase();
+
+    return /^\d+$/.test(text) ? String(parseInt(text, 10)) : text;
+  }
+
+  function paymentMatchesType(payment, type) {
+    var paymentTypeId = String((payment && payment.typeId) || "");
+    if (paymentTypeId && type && type.id) {
+      return paymentTypeId === String(type.id);
+    }
+
+    var paymentLabel = typeKey(
+      (payment && (payment.label || payment.typeLabel)) || ""
+    );
+    var typeLabel = typeKey((type && (type.label || type.name)) || "");
+    var typeName = typeKey((type && (type.name || type.label)) || "");
+
+    return paymentLabel === typeLabel || paymentLabel === typeName;
+  }
+
+  function usedOrsForType(type, list) {
+    var used = {};
+    var highest = 0;
+
+    (list || records || []).forEach(function (record) {
+      (Array.isArray(record.payments) ? record.payments : []).forEach(
+        function (payment) {
+          if (!paymentMatchesType(payment, type)) return;
+
+          var normalized = normalizeOr(payment.ref);
+          if (!normalized) return;
+
+          used[normalized] = true;
+
+          if (/^\d+$/.test(normalized)) {
+            var number = parseInt(normalized, 10);
+            if (number > highest) highest = number;
+          }
+        }
+      );
+    });
+
+    return { used: used, highest: highest };
+  }
+
+  function nextOrForType(type, list) {
+    var info = usedOrsForType(type, list);
+    var next = info.highest + 1;
+
+    if (next < 1) next = 1;
+    while (info.used[String(next)]) next += 1;
+
+    return next < 10 ? "0" + next : String(next);
+  }
+
+  function findOrConflict(entries, list) {
+    var seen = {};
+
+    for (var i = 0; i < entries.length; i += 1) {
+      var entry = entries[i];
+      var normalized = normalizeOr(entry.ref);
+      var typeKeyValue =
+        (entry.type && (entry.type.id || entry.type.label || entry.type.name)) ||
+        "";
+      var key = typeKeyValue + "::" + normalized;
+
+      if (seen[key]) return { entry: entry, inForm: true };
+      seen[key] = true;
+
+      if (usedOrsForType(entry.type, list).used[normalized]) {
+        return { entry: entry, inForm: false };
+      }
+    }
+
+    return null;
+  }
+
   function studentName(student) {
     var lastName = String(student.lastName || "").trim();
     var given = [student.firstName, student.middleName]
@@ -641,6 +726,7 @@
         var remaining = Math.max(amount - paid, 0);
         var disabled = remaining <= 0;
         var typeId = esc(type.id);
+        var suggestedOr = nextOrForType(type);
 
         return (
           '<tr data-balance="' + remaining.toFixed(2) + '">' +
@@ -681,7 +767,11 @@
             ? '<span class="row-note">—</span>'
             : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
-              '" placeholder="#01" aria-label="Official Receipt Number" />') +
+              '" value="' +
+              esc(suggestedOr) +
+              '" placeholder="' +
+              esc(suggestedOr) +
+              '" aria-label="Official Receipt Number" />') +
           "</td>" +
           "</tr>"
         );
@@ -787,6 +877,74 @@
       });
   };
 
+  function submitEntries(entries, date, studentId, studentName, submit) {
+    var officer = {
+      name: session && session.name ? session.name : "",
+      position: session && session.position ? session.position : "",
+      studentId: session && session.studentId ? session.studentId : ""
+    };
+    var total = entries.reduce(function (sum, entry) {
+      return sum + entry.amount;
+    }, 0);
+
+    var chain = entries.reduce(function (previous, entry) {
+      return previous.then(function () {
+        return window.TCGCFirebase.recordTypedPayment({
+          council: COUNCIL,
+          studentId: studentId,
+          type: entry.type,
+          amount: entry.amount,
+          date: date,
+          ref: entry.ref,
+          method: "",
+          officer: officer
+        });
+      });
+    }, Promise.resolve());
+
+    chain
+      .then(function () {
+        closeDialog();
+        if (window.TCGCTerms) window.TCGCTerms.invalidate();
+        if (api.toast) {
+          api.toast(
+            "Payment recorded",
+            money(total) + " recorded for " + studentName + ".",
+            "success"
+          );
+        }
+        load();
+      })
+      .catch(function (error) {
+        console.warn("[payments] Record payment failed:", error);
+        if (error && error.code === "locked-type") {
+          setError(
+            "A selected payment type is hidden. Show it in Payment Types first."
+          );
+        } else if (error && error.code === "overpaid") {
+          setError("That amount is more than the remaining balance.");
+        } else if (error && error.code === "or-duplicate") {
+          setError(
+            "That OR number is already used for this payment type. Use the next available number."
+          );
+        } else if (error && error.code === "permission-denied") {
+          setError(
+            "Firestore denied the payment. Log out and log in again, then make sure the latest firestore.rules are deployed."
+          );
+        } else if (error && error.code === "auth") {
+          setError("Your session expired. Log out and log in again.");
+        } else {
+          setError(
+            "Couldn't save the payment. Check your session and Firestore rules, then try again."
+          );
+        }
+        load();
+      })
+      .then(function () {
+        if (submit) submit.disabled = false;
+      });
+  }
+
   if (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -814,7 +972,12 @@
 
           if (!orValue && !missingRef) missingRef = orInput;
 
-          entries.push({ type: type, amount: value, ref: orValue });
+          entries.push({
+            type: type,
+            amount: value,
+            ref: orValue,
+            orInput: orInput
+          });
         }
       );
 
@@ -838,67 +1001,51 @@
       var submit = form.querySelector('button[type="submit"]');
       if (submit) submit.disabled = true;
 
-      var studentName = activeRecord.name || "the student";
       var studentId = activeRecord.studentId;
-      var officer = {
-        name: session && session.name ? session.name : "",
-        position: session && session.position ? session.position : "",
-        studentId: session && session.studentId ? session.studentId : ""
-      };
-      var total = entries.reduce(function (sum, entry) {
-        return sum + entry.amount;
-      }, 0);
+      var studentName = activeRecord.name || "the student";
 
-      var chain = entries.reduce(function (previous, entry) {
-        return previous.then(function () {
-          return window.TCGCFirebase.recordTypedPayment({
-            council: COUNCIL,
-            studentId: studentId,
-            type: entry.type,
-            amount: entry.amount,
-            date: date,
-            ref: entry.ref,
-            method: "",
-            officer: officer
-          });
-        });
-      }, Promise.resolve());
+      var latest =
+        window.TCGCFirebase &&
+        window.TCGCFirebase.loadPayments &&
+        COUNCIL
+          ? window.TCGCFirebase.loadPayments(COUNCIL).then(function (rows) {
+              records = rows || [];
+              return records;
+            })
+          : Promise.resolve(records);
 
-      chain
-        .then(function () {
-          closeDialog();
-          if (window.TCGCTerms) window.TCGCTerms.invalidate();
-          if (api.toast) {
-            api.toast(
-              "Payment recorded",
-              money(total) + " recorded for " + studentName + ".",
-              "success"
+      latest
+        .then(function (list) {
+          var conflict = findOrConflict(entries, list);
+
+          if (conflict) {
+            var typeName =
+              conflict.entry.type.name ||
+              conflict.entry.type.label ||
+              "this payment type";
+            var suggestion = nextOrForType(conflict.entry.type, list);
+
+            setError(
+              "OR #" +
+                conflict.entry.ref +
+                " is already used for " +
+                typeName +
+                ". Next available: #" +
+                suggestion +
+                "."
             );
+            if (conflict.entry.orInput) conflict.entry.orInput.focus();
+            if (submit) submit.disabled = false;
+            return;
           }
-          load();
+
+          submitEntries(entries, date, studentId, studentName, submit);
         })
         .catch(function (error) {
-          console.warn("[payments] Record payment failed:", error);
-          if (error && error.code === "locked-type") {
-            setError(
-              "A selected payment type is hidden. Show it in Payment Types first."
-            );
-          } else if (error && error.code === "overpaid") {
-            setError("That amount is more than the remaining balance.");
-          } else if (error && error.code === "permission-denied") {
-            setError(
-              "Firestore denied the payment. Log out and log in again, then make sure the latest firestore.rules are deployed."
-            );
-          } else if (error && error.code === "auth") {
-            setError("Your session expired. Log out and log in again.");
-          } else {
-            setError(
-              "Couldn't save the payment. Check your session and Firestore rules, then try again."
-            );
-          }
-          load();
-        })
-        .then(function () {
+          console.warn("[payments] Could not verify OR numbers:", error);
+          setError(
+            "We couldn't verify the OR numbers. Check your connection and try again."
+          );
           if (submit) submit.disabled = false;
         });
     });
