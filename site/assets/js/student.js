@@ -26,7 +26,6 @@
 
   var allRecords = [];
   var rosterCouncils = [];
-  var createdTerms = [];
   var hiddenSemesters = {};
   var activeCouncil = "";
   var activeSemester = "";
@@ -132,7 +131,6 @@
     setBusy(false);
     allRecords = [];
     rosterCouncils = [];
-    createdTerms = [];
     hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
@@ -405,10 +403,6 @@
     if (semesterFilter) {
       var semesters = {};
 
-      (createdTerms || []).forEach(function (term) {
-        if (term) semesters[term] = true;
-      });
-
       records.forEach(function (record) {
         (Array.isArray(record.charges) ? record.charges : []).forEach(
           function (charge) {
@@ -437,9 +431,9 @@
     updatePrintState();
   }
 
-  function loadCreatedTerms(records) {
+  function loadHiddenSemesters(records) {
     if (!window.TCGCFirebase || !window.TCGCFirebase.listSemesters) {
-      return Promise.resolve([]);
+      return Promise.resolve({});
     }
 
     var councils = {};
@@ -463,33 +457,24 @@
         });
       })
     ).then(function (results) {
-      var terms = {};
       var hidden = {};
 
       results.forEach(function (items) {
         (items || []).forEach(function (item) {
+          if (!item.locked) return;
+
           var term = semesterKey(item);
-          if (!term) return;
-
-          if (item.locked) {
-            hidden[term] = true;
-            return;
-          }
-
-          terms[term] = true;
+          if (term) hidden[term] = true;
         });
       });
 
-      return { terms: Object.keys(terms), hidden: hidden };
+      return hidden;
     });
   }
 
-  function refreshCreatedTerms() {
-    return loadCreatedTerms(allRecords).then(function (data) {
-      if (!data) return;
-
-      createdTerms = data.terms || [];
-      hiddenSemesters = data.hidden || {};
+  function refreshHiddenSemesters() {
+    return loadHiddenSemesters(allRecords).then(function (hidden) {
+      hiddenSemesters = hidden || {};
       populateFilters(allRecords);
       render(allRecords);
     });
@@ -797,7 +782,6 @@
 
     allRecords = [];
     rosterCouncils = [];
-    createdTerms = [];
     hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
@@ -881,14 +865,14 @@
               '<div class="student-empty"><p>No assessment posted yet.</p><small>Your payment record will appear here once the Finance Office posts it.</small></div>';
           }
           populateFilters(allRecords);
-          refreshCreatedTerms();
+          refreshHiddenSemesters();
           return;
         }
 
         allRecords = payments.slice();
         populateFilters(allRecords);
         render(allRecords);
-        refreshCreatedTerms();
+        refreshHiddenSemesters();
       })
       .catch(function (error) {
         console.warn("[student] Payment load failed:", error);
