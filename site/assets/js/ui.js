@@ -219,7 +219,7 @@
     if (!text) return "";
 
     var match = text.match(/[A-Za-z]/);
-    return match ? match[0].toUpperCase() : "";
+    return match ? match[0].toUpperCase() + "." : "";
   }
 
   /* ---------- toast ---------- */
