@@ -26,6 +26,7 @@
 
   var allRecords = [];
   var rosterCouncils = [];
+  var termsByCouncil = {};
   var hiddenSemesters = {};
   var activeCouncil = "";
   var activeSemester = "";
@@ -131,6 +132,7 @@
     setBusy(false);
     allRecords = [];
     rosterCouncils = [];
+    termsByCouncil = {};
     hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
@@ -342,8 +344,9 @@
 
         var charges = (Array.isArray(record.charges) ? record.charges : []).filter(
           function (charge) {
-            if (hiddenSemesters[semesterKey(charge)]) return false;
-            return !activeSemester || semesterKey(charge) === activeSemester;
+            var key = semesterKey(charge);
+            if (hiddenSemesters[council + "||" + key]) return false;
+            return !activeSemester || key === activeSemester;
           }
         );
 
@@ -403,15 +406,28 @@
     if (semesterFilter) {
       var semesters = {};
 
+      function addTerm(term, council) {
+        if (!term) return;
+        if (activeCouncil && council !== activeCouncil) return;
+        if (hiddenSemesters[council + "||" + term]) return;
+        semesters[term] = true;
+      }
+
+      Object.keys(termsByCouncil).forEach(function (council) {
+        if (activeCouncil && council !== activeCouncil) return;
+
+        Object.keys(termsByCouncil[council]).forEach(function (term) {
+          addTerm(term, council);
+        });
+      });
+
       records.forEach(function (record) {
         var code = String(record.council || "").trim().toUpperCase();
         if (activeCouncil && code !== activeCouncil) return;
 
         (Array.isArray(record.charges) ? record.charges : []).forEach(
           function (charge) {
-            var key = semesterKey(charge);
-            if (!key || hiddenSemesters[key]) return;
-            semesters[key] = true;
+            addTerm(semesterKey(charge), code);
           }
         );
       });
@@ -434,9 +450,9 @@
     updatePrintState();
   }
 
-  function loadHiddenSemesters(records) {
+  function loadCouncilTerms(records) {
     if (!window.TCGCFirebase || !window.TCGCFirebase.listSemesters) {
-      return Promise.resolve({});
+      return Promise.resolve({ termsByCouncil: {}, hidden: {} });
     }
 
     var councils = {};
@@ -460,24 +476,34 @@
         });
       })
     ).then(function (results) {
+      var terms = {};
       var hidden = {};
 
-      results.forEach(function (items) {
-        (items || []).forEach(function (item) {
-          if (!item.locked) return;
+      results.forEach(function (items, index) {
+        var council = list[index];
 
+        (items || []).forEach(function (item) {
           var term = semesterKey(item);
-          if (term) hidden[term] = true;
+          if (!term) return;
+
+          if (item.locked) {
+            hidden[council + "||" + term] = true;
+            return;
+          }
+
+          if (!terms[council]) terms[council] = {};
+          terms[council][term] = true;
         });
       });
 
-      return hidden;
+      return { termsByCouncil: terms, hidden: hidden };
     });
   }
 
-  function refreshHiddenSemesters() {
-    return loadHiddenSemesters(allRecords).then(function (hidden) {
-      hiddenSemesters = hidden || {};
+  function refreshCouncilTerms() {
+    return loadCouncilTerms(allRecords).then(function (data) {
+      termsByCouncil = (data && data.termsByCouncil) || {};
+      hiddenSemesters = (data && data.hidden) || {};
       populateFilters(allRecords);
       render(allRecords);
     });
@@ -785,6 +811,7 @@
 
     allRecords = [];
     rosterCouncils = [];
+    termsByCouncil = {};
     hiddenSemesters = {};
     activeCouncil = "";
     activeSemester = "";
@@ -868,14 +895,14 @@
               '<div class="student-empty"><p>No assessment posted yet.</p><small>Your payment record will appear here once the Finance Office posts it.</small></div>';
           }
           populateFilters(allRecords);
-          refreshHiddenSemesters();
+          refreshCouncilTerms();
           return;
         }
 
         allRecords = payments.slice();
         populateFilters(allRecords);
         render(allRecords);
-        refreshHiddenSemesters();
+        refreshCouncilTerms();
       })
       .catch(function (error) {
         console.warn("[student] Payment load failed:", error);
