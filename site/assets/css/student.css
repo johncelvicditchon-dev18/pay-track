@@ -343,7 +343,8 @@ body.student-page.is-dashboard #student-groups .student-empty {
 .student-payments-table tfoot td {
   border-top: 2px solid var(--line);
   background: #f5faf7;
-  font-weight: 800;
+  font-size: 0.84rem;
+  font-weight: 900;
 }
 
 .student-payments-table__total td:first-child {
@@ -353,18 +354,23 @@ body.student-page.is-dashboard #student-groups .student-empty {
 
 .student-payments-table__total td[colspan] {
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .student-payments-table__total .num {
   color: var(--green-800);
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .student-payments-table__total strong {
-  font-weight: 800;
+  font-weight: 900;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+.student-payments-table__total .num strong {
+  font-size: 0.94rem;
 }
 
 .student-type__status {
