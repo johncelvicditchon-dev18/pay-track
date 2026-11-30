@@ -240,29 +240,6 @@
     });
   }
 
-  function fillTermSelect(data) {
-    if (!termSelect) return;
-
-    var current = termSelect.value;
-    window.TCGCTerms.fillSelect(termSelect, data);
-
-    if (termSelect.options.length === 1 && termSelect.options[0].disabled) {
-      return;
-    }
-
-    var all = document.createElement("option");
-    all.value = "";
-    all.textContent = "ALL SEMESTERS / TERMS";
-    termSelect.insertBefore(all, termSelect.firstChild);
-
-    var found = false;
-    Array.prototype.forEach.call(termSelect.options, function (option) {
-      if (option.value === current) found = true;
-    });
-
-    termSelect.value = found ? current : "";
-  }
-
   function render() {
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
     var selectedTerm = termSelect ? termSelect.value : "";
@@ -360,7 +337,7 @@
     return window.TCGCTerms.load(force)
       .then(function (data) {
         records = (data && data.records) || [];
-        fillTermSelect(data);
+        window.TCGCTerms.fillSelect(termSelect, data);
         render();
       })
       .catch(function (error) {
