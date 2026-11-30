@@ -102,12 +102,12 @@ Officers use the **Payments** tab to:
   into that student's `paymentRecords/<council>::<studentId>` document with the
   semester, academic year, term, type label, amount, paid amount, and due date.
 
-Official Receipt (OR) numbers are unique per **council + semester + academic
-year + term + payment type**. The Record Payment dialog fills in the next
-available number, blocks a duplicate before writing, and stores a create-only
-`orNumbers` document in the same Firestore commit so two officers cannot use the
-same OR number at the same time. Deploy the latest `firestore.rules` for the
-`orNumbers` collection.
+Official Receipt (OR) numbers can be any value (for example `01`, `02`, or
+`300`) but must be unique per **council + semester + academic year + term +
+payment type**. The Record Payment dialog blocks a duplicate before writing and
+stores a create-only `orNumbers` document in the same Firestore commit so two
+officers cannot use the same OR number at the same time. Deploy the latest
+`firestore.rules` for the `orNumbers` collection.
 
 Students then see those charges grouped by semester, term, and type in their
 portal, and can filter by semester / term.

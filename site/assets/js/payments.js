@@ -156,7 +156,6 @@
 
   function usedOrsForType(type, list) {
     var used = {};
-    var highest = 0;
 
     (list || records || []).forEach(function (record) {
       (Array.isArray(record.payments) ? record.payments : []).forEach(
@@ -164,29 +163,12 @@
           if (!paymentMatchesType(payment, type)) return;
 
           var normalized = normalizeOr(payment.ref);
-          if (!normalized) return;
-
-          used[normalized] = true;
-
-          if (/^\d+$/.test(normalized)) {
-            var number = parseInt(normalized, 10);
-            if (number > highest) highest = number;
-          }
+          if (normalized) used[normalized] = true;
         }
       );
     });
 
-    return { used: used, highest: highest };
-  }
-
-  function nextOrForType(type, list) {
-    var info = usedOrsForType(type, list);
-    var next = info.highest + 1;
-
-    if (next < 1) next = 1;
-    while (info.used[String(next)]) next += 1;
-
-    return next < 10 ? "0" + next : String(next);
+    return used;
   }
 
   function findOrConflict(entries, list) {
@@ -203,7 +185,7 @@
       if (seen[key]) return { entry: entry, inForm: true };
       seen[key] = true;
 
-      if (usedOrsForType(entry.type, list).used[normalized]) {
+      if (usedOrsForType(entry.type, list)[normalized]) {
         return { entry: entry, inForm: false };
       }
     }
@@ -726,7 +708,6 @@
         var remaining = Math.max(amount - paid, 0);
         var disabled = remaining <= 0;
         var typeId = esc(type.id);
-        var suggestedOr = nextOrForType(type);
 
         return (
           '<tr data-balance="' + remaining.toFixed(2) + '">' +
@@ -767,11 +748,7 @@
             ? '<span class="row-note">—</span>'
             : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
-              '" value="' +
-              esc(suggestedOr) +
-              '" placeholder="' +
-              esc(suggestedOr) +
-              '" aria-label="Official Receipt Number" />') +
+              '" placeholder="Enter OR number" aria-label="Official Receipt Number" />') +
           "</td>" +
           "</tr>"
         );
@@ -1023,16 +1000,13 @@
               conflict.entry.type.name ||
               conflict.entry.type.label ||
               "this payment type";
-            var suggestion = nextOrForType(conflict.entry.type, list);
 
             setError(
               "OR #" +
                 conflict.entry.ref +
                 " is already used for " +
                 typeName +
-                ". Next available: #" +
-                suggestion +
-                "."
+                ". Enter a different OR number."
             );
             if (conflict.entry.orInput) conflict.entry.orInput.focus();
             if (submit) submit.disabled = false;
