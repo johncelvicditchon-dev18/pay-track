@@ -1889,7 +1889,9 @@
               ))
           ) {
             throw makeError(
-              "That OR number is already used for this payment type.",
+              "That OR number is already used for " +
+                typeName +
+                ". Use a different OR number.",
               "or-duplicate"
             );
           }

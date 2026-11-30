@@ -864,8 +864,10 @@
       return sum + entry.amount;
     }, 0);
 
+    var failedEntry = null;
     var chain = entries.reduce(function (previous, entry) {
       return previous.then(function () {
+        failedEntry = entry;
         return window.TCGCFirebase.recordTypedPayment({
           council: COUNCIL,
           studentId: studentId,
@@ -901,8 +903,19 @@
         } else if (error && error.code === "overpaid") {
           setError("That amount is more than the remaining balance.");
         } else if (error && error.code === "or-duplicate") {
+          var failedTypeName =
+            failedEntry && (failedEntry.type.name || failedEntry.type.label);
+          var failedRef = failedEntry && failedEntry.ref;
+
           setError(
-            "That OR number is already used for this payment type. Use the next available number."
+            failedRef
+              ? "OR #" +
+                  failedRef +
+                  " is already used for " +
+                  (failedTypeName || "this payment type") +
+                  ". Use a different OR number."
+              : error.message ||
+                  "That OR number is already used for this payment type. Use a different OR number."
           );
         } else if (error && error.code === "permission-denied") {
           setError(
