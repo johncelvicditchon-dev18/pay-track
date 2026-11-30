@@ -340,6 +340,29 @@ body.student-page.is-dashboard #student-groups .student-empty {
   font-weight: 700;
 }
 
+.student-payments-table tfoot td {
+  border-top: 2px solid var(--line);
+  background: #f5faf7;
+  font-weight: 800;
+}
+
+.student-payments-table__total td:first-child {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.student-payments-table__total td[colspan] {
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.student-payments-table__total .num.is-due {
+  color: #a5372b;
+}
+
 .student-type__status {
   flex: none;
   padding: 3px 9px;

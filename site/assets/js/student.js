@@ -764,6 +764,39 @@
         })
         .join("");
 
+      var totalDue = 0;
+      var totalPaid = 0;
+      var totalBalance = 0;
+
+      charges.forEach(function (charge) {
+        var due = Number(charge.amount || 0);
+        var paid = Number(charge.paid || 0);
+
+        totalDue += due;
+        totalPaid += paid;
+        totalBalance += Math.max(due - paid, 0);
+      });
+
+      var totalRow =
+        '<tfoot><tr class="student-payments-table__total">' +
+        "<td>TOTAL</td>" +
+        '<td class="num">' +
+        money(totalDue) +
+        "</td>" +
+        '<td class="num">' +
+        money(totalPaid) +
+        "</td>" +
+        '<td class="num' +
+        (totalBalance > 0 ? " is-due" : "") +
+        '">' +
+        money(totalBalance) +
+        "</td>" +
+        '<td colspan="5">' +
+        charges.length +
+        (charges.length === 1 ? " charge record" : " charge records") +
+        "</td>" +
+        "</tr></tfoot>";
+
       var councilLabel = activeCouncil || "All councils / organizations";
       var semesterLabel = activeSemester || "All semesters / terms";
       var officer = latestOfficer(charges);
@@ -787,6 +820,7 @@
         "<tbody>" +
         bodyRows +
         "</tbody>" +
+        totalRow +
         "</table>" +
         "</div>" +
         printFooterHtml(councilLabel, officer) +
