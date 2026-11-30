@@ -52,18 +52,72 @@
     if (statusEl) statusEl.textContent = message || "";
   }
 
-  function formatDate(value) {
-    var raw = String(value || "").trim();
+  function formatDateTime(payment) {
+    var stamp = String((payment && payment.recordedAt) || "").trim();
+    var dateValue = String((payment && payment.date) || "").trim();
+    var raw = stamp || dateValue;
+
     if (!raw) return "—";
 
     var parsed = new Date(raw.length <= 10 ? raw + "T00:00:00" : raw);
     if (isNaN(parsed.getTime())) return raw;
 
-    return parsed.toLocaleDateString("en-PH", {
+    var dateText = parsed.toLocaleDateString("en-PH", {
       year: "numeric",
       month: "short",
       day: "numeric"
     });
+
+    if (!stamp && raw.length <= 10) return dateText;
+
+    return (
+      dateText +
+      " · " +
+      parsed.toLocaleTimeString("en-PH", {
+        hour: "numeric",
+        minute: "2-digit"
+      })
+    );
+  }
+
+  function normalizeId(value) {
+    return String(value == null ? "" : value).trim().toUpperCase();
+  }
+
+  function formatStudentName(student) {
+    if (!student) return "";
+
+    var lastName = String(student.lastName || "").trim();
+    var given = [student.firstName, student.middleName]
+      .map(function (part) {
+        return String(part || "").trim();
+      })
+      .filter(Boolean)
+      .join(" ");
+
+    if (lastName && given) return lastName + ", " + given;
+    if (lastName) return lastName;
+    if (given) return given;
+
+    return String(student.name || "").trim();
+  }
+
+  function rosterNameMap() {
+    var map = {};
+    var roster =
+      window.TCGCStudents && window.TCGCStudents.getStudents
+        ? window.TCGCStudents.getStudents()
+        : [];
+
+    roster.forEach(function (student) {
+      var id = normalizeId(student.studentId);
+      if (!id) return;
+
+      var name = formatStudentName(student);
+      if (name) map[id] = name;
+    });
+
+    return map;
   }
 
   function typeNameOf(payment, charge) {
@@ -176,10 +230,16 @@
 
   function rowsFromRecords() {
     var rows = [];
+    var names = rosterNameMap();
 
     records.forEach(function (record) {
       var studentId = String(record.studentId || "").trim();
-      var fullName = String(record.name || "").trim() || studentId || "—";
+      var recordedName = String(record.name || "").trim();
+      var rosterName = names[normalizeId(studentId)] || "";
+      var fullName =
+        recordedName && normalizeId(recordedName) !== normalizeId(studentId)
+          ? recordedName
+          : rosterName;
       var charges = Array.isArray(record.charges) ? record.charges : [];
       var payments = Array.isArray(record.payments) ? record.payments : [];
 
@@ -201,6 +261,8 @@
         var assistedPosition = String(payment.recordedByPosition || "").trim();
         var status = statusOf(payment, balance);
         var date = String(payment.date || "");
+        var ref = String(payment.ref || "").trim();
+        var dateTime = formatDateTime(payment);
         var termKey = termKeyOf(payment, charge);
         var searchText = [
           studentId,
@@ -208,21 +270,23 @@
           paymentType,
           status.label,
           assistedBy,
-          payment.ref || "",
-          date
+          ref,
+          dateTime
         ]
           .join(" ")
           .toLowerCase();
 
         rows.push({
           studentId: studentId,
-          fullName: fullName,
+          fullName: fullName || "—",
           paymentType: paymentType,
           due: due,
           balance: balance,
           paid: paid,
+          ref: ref,
           status: status,
           date: date,
+          dateTime: dateTime,
           assistedBy: assistedBy,
           assistedPosition: assistedPosition,
           termKey: termKey,
@@ -291,13 +355,16 @@
           '<td data-label="Paid" class="num">' +
           money(row.paid) +
           "</td>" +
+          '<td data-label="OR Number">' +
+          esc(row.ref || "—") +
+          "</td>" +
           '<td data-label="Status"><span class="pay-status ' +
           statusClass +
           '">' +
           esc(row.status.label) +
           "</span></td>" +
           '<td data-label="Date of Payment">' +
-          esc(formatDate(row.date)) +
+          esc(row.dateTime) +
           "</td>" +
           '<td data-label="Assisted By"><span class="transaction-assist"><b>' +
           esc(row.assistedBy || "—") +
