@@ -937,7 +937,7 @@
           ? [student.firstName, student.lastName].filter(Boolean).join(" ")
           : "";
         if (typeof window.TCGCStartPayment === "function") {
-          window.TCGCStartPayment(studentId, fullName);
+          window.TCGCStartPayment(studentId, fullName, activeTerm);
         }
       }
     });

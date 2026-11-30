@@ -39,6 +39,7 @@
   var types = [];
   var termData = null;
   var activeRecord = null;
+  var dialogTerm = "";
 
   function visibleTypes() {
     var hidden =
@@ -97,6 +98,21 @@
 
     var base = (semester || "UNASSIGNED") + (year ? " · " + year : "");
     return base + (term ? " · " + term : "");
+  }
+
+  function typeMatchesDialogTerm(type) {
+    if (!dialogTerm) return true;
+
+    var typeTerm = termOf(type);
+    if (typeTerm === dialogTerm) return true;
+
+    if (!window.TCGCTerms || !window.TCGCTerms.semesterOf) return false;
+
+    var dialogSemester = window.TCGCTerms.semesterOf(dialogTerm);
+    var dialogHasTerm = dialogSemester !== dialogTerm;
+    if (dialogHasTerm) return false;
+
+    return window.TCGCTerms.semesterOf(typeTerm) === dialogSemester;
   }
 
   function studentInTerm(terms, term) {
@@ -443,7 +459,7 @@
       var unit = Number(type.amount || 0);
       var collected = 0;
 
-      allStudents.forEach(function (student) {
+      students.forEach(function (student) {
         var record = byStudent[api.normalizeStudentId(student.studentId)];
         var charges = record && Array.isArray(record.charges) ? record.charges : [];
 
@@ -455,23 +471,21 @@
 
       return {
         unit: unit,
-        count: allStudents.length,
+        count: students.length,
         collected: collected,
-        expected: unit * allStudents.length
+        expected: unit * students.length
       };
     });
 
     var grandAmount = 0;
     var grandPaid = 0;
 
-    var visibleForTotals = visibleTypes();
-
-    allStudents.forEach(function (student) {
+    students.forEach(function (student) {
       var record = byStudent[api.normalizeStudentId(student.studentId)];
       var charges = record && Array.isArray(record.charges) ? record.charges : [];
 
       charges.forEach(function (charge) {
-        var included = visibleForTotals.some(function (type) {
+        var included = columns.some(function (type) {
           return chargeMatchesType(charge, type);
         });
 
@@ -645,6 +659,7 @@
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
     activeRecord = null;
+    dialogTerm = "";
   }
 
   function recordFor(studentId) {
@@ -682,7 +697,7 @@
     if (!typeRows) return;
 
     var charges = record && Array.isArray(record.charges) ? record.charges : [];
-    var active = visibleTypes();
+    var active = visibleTypes().filter(typeMatchesDialogTerm);
 
     if (!active.length) {
       typeRows.innerHTML =
@@ -768,7 +783,8 @@
         (record.name || "Student") +
         " · " +
         record.studentId +
-        (year ? " · " + year : "");
+        (year ? " · " + year : "") +
+        (dialogTerm ? " · " + dialogTerm : "");
     }
 
     renderPaymentRows(record);
@@ -837,8 +853,10 @@
     });
   }
 
-  window.TCGCStartPayment = function (studentId, name) {
+  window.TCGCStartPayment = function (studentId, name, term) {
     if (!COUNCIL) return;
+
+    dialogTerm = String(term || "").trim();
 
     function open(record) {
       if (!record.name && name) record.name = name;
