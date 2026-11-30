@@ -14,6 +14,7 @@
   var tableWrap = document.getElementById("transactions-table-wrap");
   var empty = document.getElementById("transactions-empty");
   var searchInput = document.getElementById("transactions-search");
+  var typeSelect = document.getElementById("transactions-type");
   var termSelect = document.getElementById("transactions-term");
   var statusEl = document.getElementById("transactions-status");
 
@@ -311,11 +312,44 @@
     });
   }
 
+  function fillTypeSelect() {
+    if (!typeSelect) return;
+
+    var current = typeSelect.value;
+    var selectedTerm = termSelect ? termSelect.value : "";
+    var names = {};
+
+    rowsFromRecords().forEach(function (row) {
+      if (selectedTerm && !termMatches(row.termKey, selectedTerm)) return;
+      if (row.paymentType && row.paymentType !== "Payment") {
+        names[row.paymentType] = true;
+      }
+    });
+
+    var options = Object.keys(names).sort(function (a, b) {
+      return a.localeCompare(b, "en", { sensitivity: "base" });
+    });
+
+    typeSelect.innerHTML =
+      '<option value="">All payment types</option>' +
+      options
+        .map(function (name) {
+          return (
+            '<option value="' + esc(name) + '">' + esc(name) + "</option>"
+          );
+        })
+        .join("");
+
+    typeSelect.value = options.indexOf(current) !== -1 ? current : "";
+  }
+
   function render() {
     var query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    var selectedType = typeSelect ? typeSelect.value : "";
     var selectedTerm = termSelect ? termSelect.value : "";
     var rows = rowsFromRecords().filter(function (row) {
       if (selectedTerm && !termMatches(row.termKey, selectedTerm)) return false;
+      if (selectedType && row.paymentType !== selectedType) return false;
       if (query && row.searchText.indexOf(query) === -1) return false;
       return true;
     });
@@ -326,7 +360,7 @@
       if (empty) {
         empty.hidden = false;
         empty.innerHTML =
-          records.length && (query || selectedTerm)
+          records.length && (query || selectedTerm || selectedType)
             ? "<p>No transactions match your search or filter.</p>"
             : "<p>No transactions yet.</p><small>Payments recorded in this council will appear here.</small>";
       }
@@ -385,11 +419,15 @@
       })
       .join("");
 
+    var filterLabels = [];
+    if (selectedTerm) filterLabels.push(selectedTerm);
+    if (selectedType) filterLabels.push(selectedType);
+
     setStatus(
       "Showing " +
         rows.length +
         (rows.length === 1 ? " transaction" : " transactions") +
-        (selectedTerm ? " for " + selectedTerm : "") +
+        (filterLabels.length ? " for " + filterLabels.join(" · ") : "") +
         "."
     );
   }
@@ -412,6 +450,7 @@
       .then(function (data) {
         records = (data && data.records) || [];
         window.TCGCTerms.fillSelect(termSelect, data);
+        fillTypeSelect();
         render();
       })
       .catch(function (error) {
@@ -423,7 +462,13 @@
   }
 
   if (searchInput) searchInput.addEventListener("input", render);
-  if (termSelect) termSelect.addEventListener("change", render);
+  if (typeSelect) typeSelect.addEventListener("change", render);
+  if (termSelect) {
+    termSelect.addEventListener("change", function () {
+      fillTypeSelect();
+      render();
+    });
+  }
 
   window.TCGCRefreshTransactions = function () {
     return load(true);
