@@ -15,6 +15,28 @@
 
   var cache = null;
   var pending = null;
+  var SELECTED_KEY = "tcgc_paytrack_selected_term";
+  var activeTermMemory = "";
+
+  function getActiveTerm() {
+    try {
+      return window.localStorage.getItem(SELECTED_KEY) || "";
+    } catch (error) {
+      return activeTermMemory;
+    }
+  }
+
+  function setActiveTerm(term) {
+    var value = textOf(term);
+    activeTermMemory = value;
+
+    try {
+      if (value) window.localStorage.setItem(SELECTED_KEY, value);
+      else window.localStorage.removeItem(SELECTED_KEY);
+    } catch (error) {
+      /* memory fallback */
+    }
+  }
 
   function esc(value) {
     return String(value == null ? "" : value)
@@ -227,6 +249,7 @@
 
     var terms = options(data);
     var current = select.value;
+    var active = getActiveTerm();
 
     if (!terms.length) {
       select.innerHTML =
@@ -241,7 +264,16 @@
       })
       .join("");
 
-    select.value = terms.indexOf(current) !== -1 ? current : terms[0];
+    var target =
+      terms.indexOf(active) !== -1
+        ? active
+        : terms.indexOf(current) !== -1
+        ? current
+        : terms[0];
+
+    select.value = target;
+
+    if (target !== active) setActiveTerm(target);
   }
 
   function studentIds(data, term) {
@@ -267,6 +299,15 @@
     pending = null;
   }
 
+  document.addEventListener("change", function (event) {
+    var target = event.target;
+    if (!target || !target.matches || !target.matches("[data-term-select]")) {
+      return;
+    }
+
+    setActiveTerm(target.value);
+  });
+
   window.TCGCTerms = {
     load: load,
     options: options,
@@ -280,6 +321,8 @@
     termOf: termOf,
     termPartOf: termPartOf,
     studentMatchesTerm: studentMatchesTerm,
+    getActiveTerm: getActiveTerm,
+    setActiveTerm: setActiveTerm,
     invalidate: invalidate
   };
 })();
