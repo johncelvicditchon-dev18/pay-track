@@ -6,7 +6,7 @@
     <title>tcgc paytrack dashboard</title>
     <meta
       name="description"
-      content="Your TCGC PayTrack dashboard — analytics, students, payment records, and account details."
+      content="Your TCGC PayTrack dashboard — account details, registered accounts, and quick access to your payment records."
     />
     <link rel="icon" type="image/png" href="../assets/logo-toggle.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,11 +19,11 @@
     <link rel="stylesheet" href="../assets/css/dashboard.css" />
   </head>
   <body class="dashboard-page">
-    <div class="dash-shell" id="dash-shell" hidden>
+    <div class="dash-shell" id="dash-shell">
       <!-- ================= SIDEBAR NAVIGATION ================= -->
       <aside class="side-nav" id="side-nav" aria-label="Dashboard navigation">
         <div class="side-nav__head">
-          <a class="side-brand" href="#" aria-label="TCGC PayTrack dashboard">
+          <a class="side-brand" href="../index.html" aria-label="TCGC PayTrack home">
             <img class="brand-logo" src="../assets/logo-toggle.png" alt="" />
             <span class="brand-text">
               <strong>TCGC PayTrack</strong>
@@ -51,6 +51,14 @@
             </svg>
             Analytics
           </a>
+          <a class="side-link" href="#accounts" data-view="accounts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="8" r="3.2" />
+              <path d="M3.5 19a5.5 5.5 0 0 1 11 0" />
+              <path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 13.4a5 5 0 0 1 3 4.6" />
+            </svg>
+            Accounts
+          </a>
           <a class="side-link" href="#students" data-view="students">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -65,26 +73,12 @@
             </svg>
             Payment Record
           </a>
-          <a class="side-link" href="#transactions" data-view="transactions">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 5h16v14l-4-2-4 2-4-2-4 2V5Z" />
-              <path d="M8 9h8M8 13h5" />
-            </svg>
-            Transaction
-          </a>
           <a class="side-link" href="#payment-types" data-view="payment-types">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.4 1.4 0 0 1 0 2Z" />
               <circle cx="7.5" cy="7.5" r="1.3" />
             </svg>
             Payment Types
-          </a>
-          <a class="side-link" href="#semesters" data-view="semesters">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M8 3v4M16 3v4M3 11h18" />
-            </svg>
-            Semester / Academic Year / Term
           </a>
         </nav>
 
@@ -107,7 +101,7 @@
           <button
             class="nav-btn"
             id="nav-toggle"
-            type="button"
+            type="button" 
             aria-controls="side-nav"
             aria-expanded="true"
             aria-label="Hide navigation"
@@ -125,42 +119,25 @@
             <strong id="topbar-title">Analytics</strong>
           </div>
 
-          <button
-            class="top-bar__user"
-            type="button"
-            id="officer-profile-trigger"
-            aria-haspopup="dialog"
-            aria-controls="officer-profile-dialog"
-            aria-label="Open your account information"
-          >
-            <span
-              class="top-avatar"
-              data-session-avatar
-              data-session-initials
-              aria-hidden="true"
-            >S</span>
-            <span class="top-user__copy">
+          <div class="top-bar__user">
+            <span class="top-avatar" data-session-initials aria-hidden="true">S</span>
+            <div class="top-user__copy">
               <strong data-session="name">Student</strong>
               <span data-session="position">Position</span>
-            </span>
-          </button>
+            </div>
+          </div>
         </header>
 
         <main class="dash-content">
           <!-- ============ ANALYTICS TAB ============ -->
           <section class="dash-view" id="analytics" data-view-panel="analytics" hidden>
-            <div class="term-filter term-filter--bar">
-              <label for="analytics-term">Semester / Academic Year / Term</label>
-              <select id="analytics-term"></select>
-            </div>
-
             <article class="chart-card">
               <header class="chart-card__head">
                 <div>
-                  <h2>STUDENTS PER YEAR LEVEL</h2>
-                  <p id="analytics-note">LIVE ROSTER</p>
+                  <h2>Students per year level</h2>
+                  <p id="analytics-note">Live roster</p>
                 </div>
-                <span class="chart-legend"><span id="analytics-legend-text">Enrolled students</span></span>
+                <span class="chart-legend"><i aria-hidden="true"></i> Enrolled students</span>
               </header>
               <div id="analytics-chart"></div>
             </article>
@@ -194,11 +171,6 @@
                 </button>
               </div>
 
-              <div class="term-filter">
-                <label for="students-term">Semester / Academic Year / Term</label>
-                <select id="students-term"></select>
-              </div>
-
               <label class="records-search">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m21 21-4.3-4.3" />
@@ -223,7 +195,7 @@
                       <th scope="col">Student ID</th>
                       <th scope="col">Last Name</th>
                       <th scope="col">First Name</th>
-                      <th scope="col">Middle Initial</th>
+                      <th scope="col">Middle Name</th>
                       <th scope="col">Program</th>
                       <th scope="col">Year</th>
                       <th scope="col">Classification</th>
@@ -264,14 +236,7 @@
                   <option value="">All payment types</option>
                 </select>
               </div>
-
-              <div class="pay-filter__type">
-                <label for="payment-record-term">Semester / Academic Year / Term</label>
-                <select id="payment-record-term"></select>
-              </div>
             </div>
-
-            <p class="records-status" id="payments-term-note" role="status"></p>
 
             <div class="accounts-table-wrap">
               <div class="accounts-table-scroll" id="payments-table-wrap" hidden>
@@ -289,78 +254,30 @@
             </div>
           </section>
 
-          <!-- ============ TRANSACTIONS TAB ============ -->
-          <section class="dash-view" id="transactions" data-view-panel="transactions" hidden>
-            <div class="pay-filter">
-              <label class="records-search pay-search">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m21 21-4.3-4.3" />
-                  <circle cx="10.5" cy="10.5" r="7.5" />
-                </svg>
-                <input
-                  type="search"
-                  id="transactions-search"
-                  placeholder="Search ID, name, payment type, OR number"
-                  autocomplete="off"
-                  aria-label="Search transactions"
-                />
-              </label>
-
-              <div class="pay-filter__type">
-                <label for="transactions-type">Filter by Payment Type</label>
-                <select id="transactions-type">
-                  <option value="">All payment types</option>
-                </select>
-              </div>
-
-              <div class="pay-filter__type">
-                <label for="transactions-term">Semester / Academic Year / Term</label>
-                <select id="transactions-term"></select>
-              </div>
-            </div>
-
-            <p class="records-status" id="transactions-status" role="status"></p>
-
-            <div class="accounts-table-wrap">
-              <div class="accounts-table-scroll" id="transactions-table-wrap" hidden>
-                <table class="accounts-table transactions-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">ID Number</th>
-                      <th scope="col">Full Name</th>
-                      <th scope="col">Payment Type</th>
-                      <th scope="col" class="num">Due</th>
-                      <th scope="col" class="num">Balance</th>
-                      <th scope="col" class="num">Paid</th>
-                      <th scope="col">OR Number</th>
-                      <th scope="col">Status</th>
-                      <th scope="col">Date of Payment</th>
-                      <th scope="col">Assisted By</th>
-                    </tr>
-                  </thead>
-                  <tbody id="transactions-body"></tbody>
-                </table>
-              </div>
-
-              <div class="accounts-empty" id="transactions-empty" hidden>
-                <p>No transactions yet.</p>
-                <small>Payments recorded in this council will appear here.</small>
-              </div>
-            </div>
-          </section>
-
           <!-- ============ PAYMENT TYPES TAB ============ -->
           <section class="dash-view" id="payment-types" data-view-panel="payment-types" hidden>
-            <div class="pay-toolbar">
-              <div class="term-filter">
-                <label for="payment-types-term">Semester / Academic Year / Term</label>
-                <select id="payment-types-term"></select>
-              </div>
-
-              <button class="btn btn--primary btn--sm" type="button" id="new-payment-type">
-                NEW PAYMENT
-              </button>
-            </div>
+            <form class="pay-create" id="payment-type-form" novalidate>
+              <label for="type-semester">
+                Semester
+                <select id="type-semester" required>
+                  <option value="" disabled selected>Select semester</option>
+                </select>
+              </label>
+              <label for="type-academic-year">
+                Academic Year
+                <input type="text" id="type-academic-year" placeholder="2026-2027" required />
+              </label>
+              <label for="payment-type-name">
+                Payment Type
+                <input type="text" id="payment-type-name" placeholder="MEMBERSHIP FEE" required />
+              </label>
+              <label for="payment-type-amount">
+                Amount
+                <input type="number" id="payment-type-amount" min="0" step="0.01" placeholder="0.00" required />
+              </label>
+              <button class="btn btn--primary btn--sm" type="submit">Create Payment Type</button>
+              <p class="pay-form__hint" id="payment-hint" role="status"></p>
+            </form>
 
             <div class="accounts-table-wrap">
               <div class="accounts-table-scroll" id="payment-types-table-wrap" hidden>
@@ -383,38 +300,31 @@
               </div>
             </div>
           </section>
-
-          <!-- ============ SEMESTER / ACADEMIC YEAR TAB ============ -->
-          <section class="dash-view" id="semesters" data-view-panel="semesters" hidden>
-            <div class="pay-toolbar">
-              <div></div>
-              <button class="btn btn--primary btn--sm" type="button" id="new-semester">
-                NEW SEMESTER / ACADEMIC YEAR / TERM
-              </button>
-            </div>
-
+          <!-- ============ ACCOUNTS TAB ============ -->
+          <section class="dash-view" id="accounts" data-view-panel="accounts" hidden>
             <div class="accounts-table-wrap">
-              <div class="accounts-table-scroll" id="semesters-table-wrap" hidden>
-                <table class="accounts-table payment-types-table">
+              <div class="accounts-table-scroll">
+                <table class="accounts-table registry-table">
                   <thead>
                     <tr>
-                      <th scope="col">Semester / Academic Year</th>
-                      <th scope="col">Term</th>
-                      <th scope="col">Status</th>
+                      <th scope="col">Full Name</th>
+                      <th scope="col">Student ID</th>
+                      <th scope="col">Position</th>
+                      <th scope="col">Year Level</th>
+                      <th scope="col">Council / Organization</th>
                       <th scope="col">Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="semesters-body"></tbody>
+                  <tbody id="accounts-body"></tbody>
                 </table>
               </div>
 
-              <div class="accounts-empty" id="semesters-empty">
-                <p>No semester / academic year / term yet.</p>
-                <small>Create one above so it appears in every tab's filter.</small>
+              <div class="accounts-empty" id="accounts-empty" hidden>
+                <p>No accounts created yet.</p>
+                <a href="signup.html">Create an account</a>
               </div>
             </div>
           </section>
-
         </main>
 
         <footer class="dash-foot">
@@ -448,8 +358,8 @@
             <input type="text" id="edit-first-name" name="firstName" class="is-uppercase" autocomplete="off" required />
           </div>
           <div class="field">
-            <label for="edit-middle-name">Middle initial</label>
-            <input type="text" id="edit-middle-name" name="middleName" class="is-uppercase" autocomplete="off" maxlength="2" placeholder="M." />
+            <label for="edit-middle-name">Middle name</label>
+            <input type="text" id="edit-middle-name" name="middleName" class="is-uppercase" autocomplete="off" />
           </div>
           <div class="field">
             <label for="edit-program">Program</label>
@@ -479,6 +389,78 @@
       </form>
     </dialog>
 
+    <dialog class="edit-dialog" id="account-dialog" aria-labelledby="account-dialog-title">
+      <form class="edit-form" id="account-form" novalidate>
+        <header class="edit-form__head">
+          <h2 id="account-dialog-title">Edit account</h2>
+          <button class="edit-form__close" type="button" id="account-dialog-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <div class="edit-grid">
+          <div class="field">
+            <label for="edit-account-name">Full name</label>
+            <input type="text" id="edit-account-name" name="name" class="is-uppercase" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="edit-account-student-id">Student ID</label>
+            <input type="text" id="edit-account-student-id" name="studentId" autocomplete="off" spellcheck="false" required />
+          </div>
+          <div class="field">
+            <label for="edit-account-position">Position</label>
+            <input type="text" id="edit-account-position" name="position" class="is-uppercase" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="edit-account-year">Year level</label>
+            <input type="text" id="edit-account-year" name="yearLevel" autocomplete="off" required />
+          </div>
+          <div class="field">
+            <label for="edit-account-council">Council / Organization</label>
+            <select id="edit-account-council" name="council" required>
+              <option value="" disabled>Select council or organization</option>
+              <option value="ISC-ICS">ISC-ICS</option>
+              <option value="ISC-IAS">ISC-IAS</option>
+              <option value="ISC-IHS">ISC-IHS</option>
+              <option value="ISC-ITE">ISC-ITE</option>
+              <option value="ISC-IBFS">ISC-IBFS</option>
+              <option value="ISC-ICJE">ISC-ICJE</option>
+              <option value="SRO-JPEG.COM">SRO-JPEG.COM</option>
+              <option value="SRO-ISMTSU">SRO-ISMTSU</option>
+              <option value="SRO-VOSS">SRO-VOSS</option>
+              <option value="SRO-CITU">SRO-CITU</option>
+              <option value="SRO-AYOA">SRO-AYOA</option>
+              <option value="SRO-GLEE-C">SRO-GLEE-C</option>
+              <option value="SRO-PSC">SRO-PSC</option>
+              <option value="SRO-YLS">SRO-YLS</option>
+              <option value="SRO-JEHRO">SRO-JEHRO</option>
+              <option value="SRO-TMS-FIL">SRO-TMS-FIL</option>
+              <option value="SRO-JFINEX">SRO-JFINEX</option>
+              <option value="SRO-COMMUNITY">SRO-COMMUNITY</option>
+              <option value="SRO-GAME">SRO-GAME</option>
+              <option value="SRO-CRCYC">SRO-CRCYC</option>
+              <option value="SRO-TEEM">SRO-TEEM</option>
+              <option value="SRO-JAMEX">SRO-JAMEX</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="edit-form__error" id="account-form-error" role="alert" hidden></p>
+
+        <footer class="edit-form__actions">
+          <button class="btn btn--outline btn--sm" type="button" id="account-form-cancel">Cancel</button>
+          <button class="btn btn--primary btn--sm" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            Save changes
+          </button>
+        </footer>
+      </form>
+    </dialog>
+
     <dialog class="edit-dialog" id="payment-dialog" aria-labelledby="payment-dialog-title">
       <form class="edit-form" id="payment-form" novalidate>
         <header class="edit-form__head">
@@ -492,38 +474,34 @@
 
         <p class="payment-dialog__student" id="payment-student">—</p>
 
-        <div class="pay-form-wrap">
-          <table class="pay-form-table">
-            <thead>
-              <tr>
-                <th scope="col">Payment Type</th>
-                <th scope="col" class="num">Due</th>
-                <th scope="col" class="num">Paid</th>
-                <th scope="col" class="num">Balance</th>
-                <th scope="col">Full</th>
-                <th scope="col" class="num">Payment</th>
-                <th scope="col">Official Receipt Number</th>
-              </tr>
-            </thead>
-            <tbody id="payment-type-rows"></tbody>
-          </table>
-        </div>
-
-        <p class="pay-form__hint">
-          OR numbers are unique within each payment type. The same number can be
-          used by a different payment type.
-        </p>
-
         <div class="edit-grid">
           <div class="field field--wide">
+            <label for="payment-type-select">Payment Type</label>
+            <select id="payment-type-select" required>
+              <option value="" disabled selected>Select a payment type</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="payment-amount">Amount paid</label>
+            <input type="number" id="payment-amount" min="0" step="0.01" placeholder="0.00" required />
+          </div>
+          <div class="field">
             <label for="payment-date">Payment date</label>
             <input type="date" id="payment-date" required />
           </div>
-        </div>
-
-        <div class="pay-form-total">
-          <span>Total payment <strong id="payment-total">₱0.00</strong></span>
-          <span>Remaining <strong id="payment-remaining">₱0.00</strong></span>
+          <div class="field field--wide">
+            <label for="payment-ref">Official Receipt Number</label>
+            <input
+              type="text"
+              id="payment-ref"
+              placeholder="#01"
+              pattern="[0-9#]*"
+              inputmode="text"
+              title="Use numbers and # only"
+              autocomplete="off"
+              required
+            />
+          </div>
         </div>
 
         <p class="edit-form__error" id="payment-error" role="alert" hidden></p>
@@ -576,327 +554,71 @@
       </form>
     </dialog>
 
-    <dialog class="edit-dialog" id="new-payment-type-dialog" aria-labelledby="new-payment-type-title">
-      <form class="edit-form" id="payment-type-form" novalidate>
-        <header class="edit-form__head">
-          <h2 id="new-payment-type-title">New Payment</h2>
-          <button class="edit-form__close" type="button" id="new-payment-type-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-
-        <p class="pay-form__hint" id="payment-term-note"></p>
-
-        <div class="edit-grid">
-          <div class="field field--wide">
-            <label for="payment-type-name">Payment Type</label>
-            <input type="text" id="payment-type-name" placeholder="MEMBERSHIP FEE" required />
-          </div>
-          <div class="field">
-            <label for="payment-type-amount">Amount</label>
-            <input type="number" id="payment-type-amount" min="0" step="0.01" placeholder="0.00" required />
-          </div>
-        </div>
-
-        <p class="pay-form__hint" id="payment-hint" role="status"></p>
-
-        <footer class="edit-form__actions">
-          <button class="btn btn--outline btn--sm" type="button" id="new-payment-type-cancel">Cancel</button>
-          <button class="btn btn--primary btn--sm" type="submit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            Create Payment Type
-          </button>
-        </footer>
-      </form>
-    </dialog>
-
-    <dialog class="edit-dialog" id="semester-dialog" aria-labelledby="semester-dialog-title">
-      <form class="edit-form" id="semester-edit-form" novalidate>
-        <header class="edit-form__head">
-          <h2 id="semester-dialog-title">Edit semester / academic year / term</h2>
-          <button class="edit-form__close" type="button" id="semester-dialog-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-
-        <div class="edit-grid">
-          <div class="field">
-            <label for="edit-semester-value">Semester</label>
-            <select id="edit-semester-value" required></select>
-          </div>
-          <div class="field">
-            <label for="edit-semester-year">Academic Year</label>
-            <input type="text" id="edit-semester-year" placeholder="2026-2027" required />
-          </div>
-          <div class="field">
-            <label for="edit-semester-term">Term</label>
-            <select id="edit-semester-term" required></select>
-          </div>
-        </div>
-
-        <p class="edit-form__error" id="semester-edit-error" role="alert" hidden></p>
-
-        <footer class="edit-form__actions">
-          <button class="btn btn--outline btn--sm" type="button" id="semester-edit-cancel">Cancel</button>
-          <button class="btn btn--primary btn--sm" type="submit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            Save changes
-          </button>
-        </footer>
-      </form>
-    </dialog>
-
-    <dialog class="edit-dialog" id="new-semester-dialog" aria-labelledby="new-semester-title">
-      <form class="edit-form" id="new-semester-form" novalidate>
-        <header class="edit-form__head">
-          <h2 id="new-semester-title">New semester / academic year / term</h2>
-          <button class="edit-form__close" type="button" id="new-semester-close" aria-label="Close">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-
-        <div class="edit-grid">
-          <div class="field">
-            <label for="new-semester-value">Semester</label>
-            <select id="new-semester-value" required></select>
-          </div>
-          <div class="field">
-            <label for="new-semester-year">Academic Year</label>
-            <input type="text" id="new-semester-year" placeholder="2026-2027" required />
-          </div>
-          <div class="field">
-            <label for="new-semester-term">Term</label>
-            <select id="new-semester-term" required></select>
-          </div>
-        </div>
-
-        <p class="pay-form__hint" id="semester-hint" role="status"></p>
-
-        <footer class="edit-form__actions">
-          <button class="btn btn--outline btn--sm" type="button" id="new-semester-cancel">Cancel</button>
-          <button class="btn btn--primary btn--sm" type="submit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            Save
-          </button>
-        </footer>
-      </form>
-    </dialog>
-
-    <dialog
-      class="edit-dialog profile-dialog"
-      id="officer-profile-dialog"
-      aria-labelledby="officer-profile-title"
-    >
-      <div class="profile-sheet">
-        <header class="edit-form__head">
-          <h2 id="officer-profile-title">Account information</h2>
-          <button
-            class="edit-form__close"
-            type="button"
-            id="officer-profile-close"
-            aria-label="Close account information"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </header>
-
-        <div class="profile-hero">
-          <span class="profile-avatar" id="profile-avatar" aria-hidden="true">S</span>
-          <div class="profile-hero__copy">
-            <strong id="profile-name">Officer name</strong>
-            <span id="profile-position">Position</span>
-            <span class="profile-hero__council" id="profile-council">Council / Organization</span>
-          </div>
-          <div class="profile-photo-actions">
-            <button class="btn btn--outline btn--sm profile-upload" type="button" id="profile-photo-upload">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <path d="M12 3v12" />
-                <path d="m7 8 5-5 5 5" />
-              </svg>
-              Upload photo
-            </button>
-            <input type="file" id="profile-photo-input" accept="image/*" hidden />
-            <button class="text-button text-button--danger" type="button" id="profile-photo-remove" hidden>
-              Remove photo
-            </button>
-          </div>
-        </div>
-
-        <dl class="profile-facts">
-          <div>
-            <dt>Student ID</dt>
-            <dd id="profile-student-id">—</dd>
-          </div>
-          <div>
-            <dt>Year level</dt>
-            <dd id="profile-year-level">—</dd>
-          </div>
-          <div>
-            <dt>Council / Organization</dt>
-            <dd id="profile-council-value">—</dd>
-          </div>
-          <div>
-            <dt>Position</dt>
-            <dd id="profile-position-value">—</dd>
-          </div>
-        </dl>
-
-        <div class="profile-security">
-          <button
-            class="btn btn--outline btn--sm profile-password-toggle"
-            type="button"
-            id="profile-password-toggle"
-            aria-expanded="false"
-            aria-controls="officer-password-form"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="4" y="10" width="16" height="11" rx="2" />
-              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-              <path d="M12 14.5v2.5" />
-            </svg>
-            CHANGE PASSWORD
-          </button>
-
-          <form class="profile-form" id="officer-password-form" novalidate hidden>
-            <h3>Change password</h3>
-            <p class="profile-hint">
-              Use at least 8 characters with both letters and numbers.
-            </p>
-
-            <input type="text" id="profile-username" autocomplete="username" hidden />
-
-          <div class="profile-fields">
-            <div class="field field--wide">
-              <label for="profile-current-password">Current password</label>
-              <div class="profile-password-wrap">
-                <input
-                  type="password"
-                  id="profile-current-password"
-                  autocomplete="current-password"
-                  required
-                />
-                <button
-                  class="profile-pw-toggle"
-                  type="button"
-                  data-toggle-password="profile-current-password"
-                  aria-label="Show password"
-                  aria-pressed="false"
-                >
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                    <path d="m3 3 18 18" />
-                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
-                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
-                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="profile-new-password">New password</label>
-              <div class="profile-password-wrap">
-                <input
-                  type="password"
-                  id="profile-new-password"
-                  autocomplete="new-password"
-                  required
-                />
-                <button
-                  class="profile-pw-toggle"
-                  type="button"
-                  data-toggle-password="profile-new-password"
-                  aria-label="Show password"
-                  aria-pressed="false"
-                >
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                    <path d="m3 3 18 18" />
-                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
-                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
-                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-            <div class="field">
-              <label for="profile-confirm-password">Confirm new password</label>
-              <div class="profile-password-wrap">
-                <input
-                  type="password"
-                  id="profile-confirm-password"
-                  autocomplete="new-password"
-                  required
-                />
-                <button
-                  class="profile-pw-toggle"
-                  type="button"
-                  data-toggle-password="profile-confirm-password"
-                  aria-label="Show password"
-                  aria-pressed="false"
-                >
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                    <path d="m3 3 18 18" />
-                    <path d="M10.6 10.7a3 3 0 0 0 4.2 4.2" />
-                    <path d="M9.4 5.2A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9" />
-                    <path d="M6.4 6.5A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.8 10.8 0 0 0 4.2-.8" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <p class="edit-form__error" id="profile-password-error" role="alert" hidden></p>
-          <p class="profile-hint profile-status" id="profile-password-status" role="status"></p>
-
-            <footer class="edit-form__actions">
-              <button class="btn btn--outline btn--sm" type="button" id="officer-profile-cancel">
-                Cancel
-              </button>
-              <button class="btn btn--primary btn--sm" type="submit" id="profile-password-submit">
-                Update password
-              </button>
-            </footer>
-          </form>
-        </div>
-      </div>
-    </dialog>
-
     <script src="../assets/vendor/xlsx.full.min.js"></script>
     <script src="../assets/js/ui.js"></script>
     <script src="../assets/js/firebase-client.js"></script>
-    <script src="../assets/js/term-filter.js"></script>
+    <script src="../assets/js/accounts.js"></script>
     <script src="../assets/js/students.js"></script>
     <script src="../assets/js/analytics.js"></script>
     <script src="../assets/js/payments.js"></script>
-    <script src="../assets/js/transactions.js"></script>
     <script src="../assets/js/payment-types.js"></script>
-    <script src="../assets/js/semesters.js"></script>
     <script src="../assets/js/dashboard.js"></script>
-    <script src="../assets/js/profile.js"></script>
+    <script>
+      (function () {
+        var OR_INPUT_SELECTOR = "#payment-ref, .pay-or";
+
+        function isOrInput(target) {
+          return (
+            target &&
+            typeof target.matches === "function" &&
+            target.matches(OR_INPUT_SELECTOR)
+          );
+        }
+
+        function sanitizeOrInput(input) {
+          var original = input.value;
+          var cleaned = original.replace(/[^0-9#]/g, "");
+          if (cleaned === original) return;
+
+          var caret =
+            input.selectionStart == null ? cleaned.length : input.selectionStart;
+          var removedBeforeCaret = original
+            .slice(0, caret)
+            .replace(/[0-9#]/g, "").length;
+
+          input.value = cleaned;
+
+          if (typeof input.setSelectionRange === "function") {
+            var nextCaret = Math.max(0, caret - removedBeforeCaret);
+            input.setSelectionRange(nextCaret, nextCaret);
+          }
+        }
+
+        document.addEventListener(
+          "beforeinput",
+          function (event) {
+            if (!isOrInput(event.target)) return;
+
+            if (
+              event.inputType === "insertText" &&
+              event.data &&
+              /[^0-9#]/.test(event.data)
+            ) {
+              event.preventDefault();
+            }
+          },
+          true
+        );
+
+        document.addEventListener(
+          "input",
+          function (event) {
+            if (!isOrInput(event.target)) return;
+            sanitizeOrInput(event.target);
+          },
+          true
+        );
+      })();
+    </script>
   </body>
 </html>
