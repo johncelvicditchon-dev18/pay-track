@@ -693,6 +693,31 @@
     if (remainingEl) remainingEl.textContent = money(remaining);
   }
 
+  function orDigits(value) {
+    return String(value == null ? "" : value).replace(/\D/g, "");
+  }
+
+  function formatOrInput(input) {
+    if (!input) return;
+
+    var original = String(input.value == null ? "" : input.value);
+    var digits = orDigits(original);
+    var formatted = "#" + digits;
+
+    if (original === formatted) return;
+
+    var caret =
+      input.selectionStart == null ? formatted.length : input.selectionStart;
+    var digitsBeforeCaret = orDigits(original.slice(0, caret)).length;
+
+    input.value = formatted;
+
+    if (typeof input.setSelectionRange === "function") {
+      var nextCaret = Math.min(1 + digitsBeforeCaret, formatted.length);
+      input.setSelectionRange(nextCaret, nextCaret);
+    }
+  }
+
   function renderPaymentRows(record) {
     if (!typeRows) return;
 
@@ -763,7 +788,7 @@
             ? '<span class="row-note">—</span>'
             : '<input class="pay-or" type="text" data-type-id="' +
               typeId +
-              '" placeholder="Enter OR number" aria-label="Official Receipt Number" required aria-required="true" />') +
+              '" value="#" inputmode="numeric" autocomplete="off" placeholder="#123" aria-label="Official Receipt Number" required aria-required="true" />') +
           "</td>" +
           "</tr>"
         );
@@ -817,11 +842,26 @@
       updatePaymentTotal();
     });
 
+    typeRows.addEventListener("beforeinput", function (event) {
+      var input = event.target;
+      if (!input || !input.matches("input.pay-or")) return;
+
+      if (
+        event.inputType === "insertText" &&
+        event.data &&
+        /\D/.test(event.data)
+      ) {
+        event.preventDefault();
+      }
+    });
+
     typeRows.addEventListener("input", function (event) {
       var input = event.target;
       if (!input || !input.matches("input.pay-or")) return;
 
-      if (input.value.trim()) {
+      formatOrInput(input);
+
+      if (orDigits(input.value)) {
         input.classList.remove("is-invalid");
         input.removeAttribute("aria-invalid");
 
@@ -975,7 +1015,7 @@
 
           var row = input.closest("tr");
           var orInput = row ? row.querySelector(".pay-or") : null;
-          var orValue = orInput ? orInput.value.trim() : "";
+          var orValue = orInput ? orDigits(orInput.value) : "";
 
           if ((!orInput || !orValue) && !missingRef) {
             missingRef = { input: orInput, type: type };
