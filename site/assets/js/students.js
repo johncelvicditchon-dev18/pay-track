@@ -624,18 +624,54 @@
     });
   }
 
+  function normalizeYearValue(value) {
+    var text = String(value == null ? "" : value).trim();
+    var match = text.match(
+      /^(?:year\s*)?([1-4])(?:st|nd|rd|th)?(?:\s*(?:year|yr))?\.?$/i
+    );
+
+    return match ? match[1] : "";
+  }
+
+  function setSelectValue(select, value) {
+    if (!select) return;
+
+    var normalized = String(value == null ? "" : value).trim().toUpperCase();
+
+    Array.prototype.forEach.call(
+      select.querySelectorAll("option[data-legacy]"),
+      function (option) {
+        option.parentNode.removeChild(option);
+      }
+    );
+
+    var hasOption = Array.prototype.some.call(select.options, function (option) {
+      return option.value === normalized;
+    });
+
+    if (normalized && !hasOption) {
+      var fallback = document.createElement("option");
+      fallback.value = normalized;
+      fallback.textContent = normalized;
+      fallback.setAttribute("data-legacy", "true");
+      select.appendChild(fallback);
+    }
+
+    select.value = normalized;
+  }
+
   function openEditDialog(studentId) {
     var student = findStudent(studentId);
     if (!student || !editDialog || !editForm) return;
 
     editingId = student.studentId;
     editFields.studentId.value = student.studentId;
-    editFields.lastName.value = student.lastName || "";
-    editFields.firstName.value = student.firstName || "";
+    editFields.lastName.value = String(student.lastName || "").toUpperCase();
+    editFields.firstName.value = String(student.firstName || "").toUpperCase();
     editFields.middleName.value = api.middleInitial(student.middleName);
     editFields.program.value = student.program || "";
-    editFields.year.value = student.year || "";
-    editFields.classification.value = student.classification || "";
+    editFields.year.value = normalizeYearValue(student.year);
+    setSelectValue(editFields.classification, student.classification);
 
     setEditError("");
     if (typeof editDialog.showModal === "function") editDialog.showModal();
@@ -767,7 +803,7 @@
         middleName: middleName,
         program: editFields.program.value.trim(),
         year: editFields.year.value.trim(),
-        classification: editFields.classification.value.trim(),
+        classification: editFields.classification.value.trim().toUpperCase(),
         terms: Array.isArray(previous.terms) ? previous.terms.slice() : []
       };
 
